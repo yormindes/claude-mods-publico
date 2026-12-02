@@ -19,7 +19,8 @@ Una mascota naranja en pixel-art que vive encima de la caja de escritura y se an
 | `git commit` / `git push` | 📦 Lanza una caja hacia arriba |
 | Instala o descarga (`npm install`, `pip`, `curl`…) | 📥 Le caen paquetes del cielo |
 | Web o navegador | 🌍 Mira un globo que gira |
-| Subagentes | 👯 Salen mini mascotas |
+| Lanza un subagente | 🧳 Se va con la maleta, deja un cartel de "vuelvo enseguida" y vuelve con recuerdos |
+| Habla con otra sesión | 👯 Salen mini mascotas |
 | Borra archivos (`rm`, `del`, `Remove-Item`, `git reset --hard`…) | 😱 Se asusta y suda |
 | Pensando | 💭 Bocadillo con puntos |
 | Pensando tras un mensaje con "error", "bug", "no funciona"… | 🕵️ Gorro de detective persiguiendo un bicho |
@@ -50,11 +51,19 @@ Una mascota naranja en pixel-art que vive encima de la caja de escritura y se an
 - 🖱️ Ratón encima: se sonroja y le sale un corazón. Clic: da un saltito.
 - 🏆 Tras 10 herramientas seguidas sin fallar, lleva una medalla.
 - 🔊 Sonidos: *tink* al martillear, *boing* al saltar, *¡ups!* en los errores y un ronquido al dormirse (si la app los reproduce).
+- 🐱 A veces viene un gato a hacerle compañía un rato mientras espera.
+- 🎨 Color: elige naranja, cian, magenta, verde, morado, rosa o azul en la opción `color` del mod.
+
+## Comandos
+
+- `/mascota juega`: piedra, papel o tijera con botones encima de la caja de escritura, con marcador.
+- `/mascota foto`: la foto del día en el panel, con la mascota posando y las cifras de la sesión (tiempo, respuestas, herramientas, comandos, archivos tocados y tests). Si la sesión pasa de una hora y 30 herramientas, te lo recuerda una vez.
+- `/mascota`: abre su panel lateral con esas mismas cifras.
 - 🎄 Del 1 de diciembre al 6 de enero: gorro de Papá Noel. 🎃 Del 20 de octubre al 1 de noviembre: sombrero de bruja y calabaza.
 - 🎂 En tu cumpleaños, gorro de fiesta: ponlo en la opción `cumpleanos` del mod (por ejemplo `25-12`).
 - ☕ De 7:00 a 11:00 tiene un café en la mano. 😎 De 21:00 a 7:00 lleva gafas de sol.
 
-`/mascota` la abre también como panel lateral. La franja se pliega con su botón `[-]`.
+La franja se pliega con su botón `[-]`.
 
 ## Instalar
 

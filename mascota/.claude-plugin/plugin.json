@@ -1,7 +1,7 @@
 {
   "name": "mascota",
-  "version": "0.3.0",
-  "description": "Mascota naranja animada encima de la caja de escritura, que reacciona a lo que hace Claude",
+  "version": "0.4.0",
+  "description": "Mascota animada encima de la caja de escritura, que reacciona a lo que hace Claude",
   "types": "./types/index.d.ts",
   "userConfig": {
     "cumpleanos": {
@@ -9,6 +9,13 @@
       "title": "Tu cumpleaños",
       "description": "Día y mes, por ejemplo 25-12. Ese día la mascota lleva gorro de fiesta.",
       "default": ""
+    },
+    "color": {
+      "type": "string",
+      "title": "Color de la mascota",
+      "description": "De qué color es la mascota.",
+      "options": ["naranja", "cian", "magenta", "verde", "morado", "rosa", "azul"],
+      "default": "naranja"
     }
   }
 }

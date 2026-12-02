@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Flags, Mood, MascotState } from '../types'
+import type { Flags, Game, Hand, Mood, MascotState, Stats } from '../types'
 
 const PANE = 'mascota'
 const TITLE = 'Mascota'
@@ -47,7 +47,8 @@ function moodForCall(e: { tool: string }): Mood {
 }
 
 function moodForTool(tool: string): Mood {
-  if (/^(Agent|Task|SendMessage)$/.test(tool)) return 'agent'
+  if (/^(Agent|Task)$/.test(tool)) return 'travel'
+  if (tool === 'SendMessage') return 'agent'
   if (/WebSearch|WebFetch|Browser|claude-in-chrome|navigate|http/i.test(tool)) return 'web'
   if (/^(Bash|PowerShell)$/.test(tool)) return 'axe'
   if (/terminal/i.test(tool)) return 'type'
@@ -90,6 +91,9 @@ const LABEL: Record<Mood, string> = {
   hello: '¡Hola!',
   bedtime: '¡Buenas noches!',
   bored: 'Matando el rato',
+  travel: 'De viaje con un subagente',
+  back: '¡He vuelto!',
+  pose: '📸 ¡Foto del día!',
 }
 
 const BORED: Record<string, string> = { yoyo: 'Jugando al yoyó', gum: 'Haciendo pompas de chicle', book: 'Leyendo un libro' }
@@ -277,6 +281,14 @@ svg:active .root{transform:translateY(-14px)}
 @keyframes yoyo{0%,100%{transform:translateY(0)}50%{transform:translateY(34px)}}
 @keyframes gum{0%{transform:scale(.1);opacity:1}85%{transform:scale(1.3);opacity:1}88%,100%{transform:scale(1.5);opacity:0}}
 @keyframes page{0%,40%{transform:scaleX(1)}50%{transform:scaleX(-1)}90%,100%{transform:scaleX(-1)}}
+.leave{animation:leave 3s ease-in forwards}
+.later{animation:later 3s forwards;opacity:0}
+.tail{animation:tail 1.6s ease-in-out infinite;transform-origin:16px 26px}
+.camflash{animation:camflash 2.4s ease-out infinite;opacity:0}
+@keyframes leave{0%{transform:translateX(0);opacity:1}80%{transform:translateX(240px);opacity:1}100%{transform:translateX(280px);opacity:0}}
+@keyframes later{0%,85%{opacity:0}100%{opacity:1}}
+@keyframes tail{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(18deg)}}
+@keyframes camflash{0%,8%{opacity:0}10%{opacity:.9}35%,100%{opacity:0}}
 `
 
 const EYES = {
@@ -313,6 +325,7 @@ const wear = {
   nightcap: false,
   pile: 0,
   bored: 'yoyo',
+  cat: false,
 }
 
 const MEDAL =
@@ -641,6 +654,31 @@ function scene(mood: Mood): string {
         `<line x1="150" y1="72" x2="150" y2="78" stroke="#555"/>`
       )
     }
+    case 'travel': {
+      const suitcase =
+        `<rect x="150" y="80" width="30" height="22" fill="#8a5a3b" stroke="#5b3a1a"/><rect x="160" y="74" width="10" height="6" fill="none" stroke="#5b3a1a" stroke-width="2"/>` +
+        `<rect x="150" y="89" width="30" height="3" fill="#c8a06a"/>`
+      return (
+        `<g class="leave">${SHADOW}<g class="bob">${creature({ eyes: look(5, 0), armR: 'tapR' })}</g>${suitcase}</g>` +
+        `<g class="later"><rect x="70" y="60" width="4" height="56" fill="#8B5A2B"/><rect x="40" y="40" width="96" height="26" fill="#fff" stroke="#8B5A2B" stroke-width="2"/>` +
+        `<text x="88" y="58" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="11" fill="#333">Vuelvo enseguida</text></g>`
+      )
+    }
+    case 'back':
+      return (
+        SHADOW +
+        `<g class="jump">${creature({ eyes: EYES.happy, armsUp: true })}</g>` +
+        `<rect x="152" y="94" width="30" height="22" fill="#8a5a3b" stroke="#5b3a1a"/><rect x="152" y="103" width="30" height="3" fill="#c8a06a"/>` +
+        `<rect x="156" y="97" width="10" height="6" fill="#e86a92"/><rect x="168" y="108" width="9" height="5" fill="#5b9bd5"/>` +
+        `<text x="160" y="80" class="note" fill="#FFC83D">★</text><text x="174" y="72" class="note n2" fill="#FFC83D">★</text>`
+      )
+    case 'pose':
+      return (
+        `<rect x="28" y="4" width="144" height="132" fill="#fff" stroke="#ddd" stroke-width="2"/><rect x="36" y="12" width="128" height="104" fill="#e8f4fb"/>` +
+        `<g transform="translate(100 112) scale(.82) translate(-100 -116)">${SHADOW}${creature({ eyes: EYES.happy, armsUp: true })}</g>` +
+        `<text x="100" y="130" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#888">foto del día</text>` +
+        `<rect x="28" y="4" width="144" height="132" fill="#fff" class="camflash"/>`
+      )
     case 'dance':
       return (
         SHADOW +
@@ -671,18 +709,51 @@ const inflateOf = (ctx: number) => (ctx >= 60 ? 1 + (Math.min(ctx, 100) - 60) / 
  * El dibujo entero. `wide`: la franja sobre la caja de escritura, tres veces más
  * ancha, por la que pasea mientras espera; si no, el cuadro del panel.
  */
-const svg = (mood: Mood, ctx: number, wide: boolean) => {
-  const s = inflateOf(ctx)
+const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
+  const s = mood === 'pose' ? 1 : inflateOf(ctx)
   const w = wide ? 630 : 210
   const walking = wide && mood === 'wait'
-  return (
+  const cat = wear.cat && CAT_MOODS.has(mood) ? catAt(wide ? 560 : 168, mood === 'sleep') : ''
+  const out =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 140" width="${w}" height="140"><style>${CSS}</style>` +
     (wear.occasion === 'halloween' ? PUMPKIN : '') +
+    cat +
     `<g class="root"><g class="${walking ? 'walk' : ''}">` +
     `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}</g></g></g>` +
     HEART +
     `</svg>`
+  // El color elegido sustituye al naranja de siempre.
+  return color === OR ? out : out.split(OR).join(color)
+}
+
+// ---------- el gato invitado ----------
+
+const CAT_MOODS = new Set<Mood>(['wait', 'bored', 'sleep'])
+const GREY = '#7a7f87'
+function catAt(x: number, asleep: boolean) {
+  const eyes = asleep
+    ? `<rect x="5" y="10" width="4" height="1.5" fill="#222"/><rect x="11" y="10" width="4" height="1.5" fill="#222"/>`
+    : `<rect x="5" y="8" width="3" height="4" fill="#9be15d"/><rect x="12" y="8" width="3" height="4" fill="#9be15d"/>`
+  return (
+    `<g transform="translate(${x} 86) scale(1.4)">` +
+    `<g class="tail"><path d="M16,26 q14,-2 10,-16" fill="none" stroke="${GREY}" stroke-width="3"/></g>` +
+    `<rect x="0" y="14" width="20" height="16" fill="${GREY}"/><rect x="1" y="2" width="18" height="13" fill="${GREY}"/>` +
+    `<polygon points="1,3 5,-3 8,3" fill="${GREY}"/><polygon points="12,3 15,-3 19,3" fill="${GREY}"/>` +
+    eyes +
+    `<rect x="9" y="12" width="2" height="2" fill="#f48fb1"/>` +
+    (asleep ? `<text x="18" y="-2" class="z" font-size="8">z</text>` : '') +
+    `</g>`
   )
+}
+
+const COLORS: Record<string, string> = {
+  naranja: OR,
+  cian: '#22c7e0',
+  magenta: '#d63ce6',
+  verde: '#4caf50',
+  morado: '#8e6bd8',
+  rosa: '#f08bb0',
+  azul: '#4a90e2',
 }
 
 const ASCII: Record<Mood, string> = {
@@ -694,7 +765,7 @@ const ASCII: Record<Mood, string> = {
   install: '( o_o ) [][]', oops: '( O_o ) ¡uy!', deflate: '( -_- ) pfff', hammock: '~( -_- )~',
   papers: '[=]( o_o )[=]', confused: '( ・_・)ゞ ¿?', plan: '( o_o ) [✓✓ ]', hourglass: '( -_- ) ⌛',
   please: '( ◕_◕ ) ¿puedo?', sorry: '( ._. ) perdón', laugh: '( ^▽^ ) JAJA', hello: '\\( ^_^ )/ ¡hola!',
-  bedtime: '( -_- ) 💡', bored: '( o_o ) ~',
+  bedtime: '( -_- ) 💡', bored: '( o_o ) ~', travel: '( o_o )[🧳] →', back: '\\( ^_^ )/ 🧳', pose: '📸 \\( ^_^ )/',
 }
 
 // ---------- estado ----------
@@ -716,6 +787,59 @@ const turn = {
   readRun: 0, // lecturas o búsquedas seguidas
   streak: 0, // herramientas seguidas sin fallar
   lastFail: '', // herramienta que falló la última vez
+  catUntil: 0, // hasta cuándo se queda el gato
+  photoUntil: 0, // hasta cuándo posa para la foto
+}
+
+const statsAtom = atom(
+  { plugin: 'mascota', key: 'stats' } as const,
+  { startedAt: 0, turns: 0, tools: 0, commands: 0, tests: 0, testsOk: 0, files: [], toasted: false } as Stats,
+  { shape: 'stats-1' },
+)
+const NO_GAME: Game = { on: false, you: '', me: '', result: '', wins: 0, losses: 0, ties: 0 }
+const gameAtom = atom({ plugin: 'mascota', key: 'game' } as const, NO_GAME, { shape: 'game-1' })
+
+const HANDS: Hand[] = ['piedra', 'papel', 'tijera']
+const HAND_ICON: Record<Hand, string> = { piedra: '🪨', papel: '📄', tijera: '✂️' }
+const BEATS: Record<Hand, Hand> = { piedra: 'tijera', papel: 'piedra', tijera: 'papel' }
+
+/** Una ronda de piedra, papel o tijera: la mascota elige al azar y reacciona. */
+async function playRound($: StateDollar, you: Hand) {
+  const me = HANDS[Math.floor(Math.random() * 3)] ?? 'piedra'
+  const outcome = you === me ? 'tie' : BEATS[you] === me ? 'you' : 'me'
+  await update($, gameAtom, g => ({
+    ...g,
+    on: true,
+    you,
+    me,
+    result: outcome === 'tie' ? '¡Empate!' : outcome === 'you' ? '¡Ganas tú!' : '¡Gano yo!',
+    wins: g.wins + (outcome === 'you' ? 1 : 0),
+    losses: g.losses + (outcome === 'me' ? 1 : 0),
+    ties: g.ties + (outcome === 'tie' ? 1 : 0),
+  }))
+  if (outcome === 'me') {
+    await flash($, 'laugh', 2500)
+    play($, 'boing', 0.4)
+  } else if (outcome === 'you') {
+    await flash($, 'sorry', 2500)
+    play($, 'oops', 0.4)
+  } else await flash($, 'confused', 2000)
+}
+
+async function endGame($: StateDollar) {
+  await update($, gameAtom, () => NO_GAME)
+}
+
+async function countTool($: StateDollar, e: { tool: string }, mood: Mood) {
+  const file = 'file_path' in e && typeof e.file_path === 'string' ? e.file_path : ''
+  const edits = /^(Edit|Write|MultiEdit|NotebookEdit)$/.test(e.tool)
+  await update($, statsAtom, st => ({
+    ...st,
+    tools: st.tools + 1,
+    commands: st.commands + (commandOf(e) ? 1 : 0),
+    tests: st.tests + (mood === 'test' ? 1 : 0),
+    files: edits && file && !st.files.includes(file) ? [...st.files, file].slice(-500) : st.files,
+  }))
 }
 
 async function setMood($: StateDollar, mood: Mood, tool = ''): Promise<number> {
@@ -746,6 +870,8 @@ async function sleep($: StateDollar) {
  */
 async function rest($: StateDollar, since?: number) {
   const start = since ?? (await $.clock.now())
+  // A veces viene un gato a hacerle compañía un rato.
+  if (since === undefined && turn.catUntil < start && Math.random() < 0.25) turn.catUntil = start + 4 * 60_000
   const w = await setMood($, 'wait')
   $.clock.after(35_000, async () => {
     if (!(await isCurrent($, w))) return
@@ -786,6 +912,7 @@ async function look$($: StateDollar, birthday: string) {
   wear.asleep = mood === 'sleep'
   wear.medal = turn.streak >= 10
   wear.pile = turn.readRun
+  wear.cat = now < turn.catUntil
   if (mood === 'bored') wear.bored = tool
   const shown: Mood = lazy && (mood === 'wait' || mood === 'sleep' || mood === 'bored') ? 'hammock' : mood
   let label =
@@ -797,22 +924,55 @@ async function look$($: StateDollar, birthday: string) {
   if (wear.medal) label += ` · 🏅 ${turn.streak} seguidas sin fallar`
   if (wear.tired) label += ' · ¡uf, qué turno!'
   if (ctx >= 60) label += ` · contexto al ${ctx} %`
+  if (wear.cat && CAT_MOODS.has(shown)) label += ' · 🐱 tiene visita'
   return { shown, label, ctx }
 }
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** Las cifras de la sesión, para la foto del día. */
+function statsLines(st: Stats, now: number): string[] {
+  const mins = st.startedAt ? Math.max(1, Math.round((now - st.startedAt) / 60_000)) : 0
+  const time = mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`
+  return [
+    `⏱️ ${time} de sesión · ${plural(st.turns, 'respuesta', 'respuestas')}`,
+    `🔧 ${plural(st.tools, 'herramienta', 'herramientas')} · 🪓 ${plural(st.commands, 'comando', 'comandos')}`,
+    `📝 ${plural(st.files.length, 'archivo tocado', 'archivos tocados')}`,
+    `🧪 ${plural(st.tests, 'tanda de tests', 'tandas de tests')} (${st.testsOk} en verde)`,
+  ]
+}
+
+
 export const register: Register = (on, options) => {
   const birthday = typeof options['cumpleanos'] === 'string' ? options['cumpleanos'] : ''
+  const color = COLORS[typeof options['color'] === 'string' ? options['color'] : 'naranja'] ?? OR
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'mascota', description: 'Abre el panel de la mascota' })
+    await $.command.register({
+      name: 'mascota',
+      description: 'La mascota: «juega» para piedra, papel o tijera; «foto» para la foto del día; sin nada abre su panel',
+    })
     void $.ui.close({ id: PANE })
+    const now = await $.clock.now()
+    await update($, statsAtom, st => (st.startedAt ? st : { ...st, startedAt: now }))
     await rest($)
     return next(e)
   })
 
-  on('command.run', { command: 'mascota' }, async $ => {
+  on('command.run', { command: 'mascota' }, async ($, e) => {
+    const arg = e.args.trim().toLowerCase()
+    if (/^jueg|^play|^piedra/.test(arg)) {
+      await update($, gameAtom, (g): Game => ({ ...g, on: true, you: '', me: '', result: '¡Elige!' }))
+      return { text: '🎮 Piedra, papel o tijera: elige encima de la caja de escritura.' }
+    }
+    if (/^foto|^photo/.test(arg)) {
+      turn.photoUntil = (await $.clock.now()) + 8_000
+      await flash($, 'pose', 8_000)
+      await $.ui.open({ id: PANE, title: '📸 Foto del día' })
+      return { text: '📸 ¡Foto del día! Mira el panel de la mascota.' }
+    }
     await $.ui.open({ id: PANE, title: TITLE })
-    return { text: 'Panel de la mascota abierto.' }
+    return { text: 'Panel de la mascota abierto. Prueba también /mascota juega o /mascota foto.' }
   })
 
   on('prompt.submit', async ($, e, next) => {
@@ -852,12 +1012,13 @@ export const register: Register = (on, options) => {
     if (QUIET.test(e.tool)) return next(e)
     let mood: Mood = isDeleting(e) ? 'scared' : moodForCall(e)
     turn.readRun = mood === 'search' ? turn.readRun + 1 : 0
-    let tool = e.tool
+    let tool: string = e.tool
     if (mood === 'search' && turn.readRun >= 5) {
       mood = 'papers'
       tool = `${turn.readRun} archivos seguidos`
     }
     if (mood === 'hammer') play($, 'tink')
+    await countTool($, e, mood).catch(() => {})
     let s = await setMood($, mood, tool)
     // Un comando que tarda: saca el reloj de arena.
     if (commandOf(e)) {
@@ -873,8 +1034,12 @@ export const register: Register = (on, options) => {
     } else turn.streak += 1
     if (mood === 'test') {
       await flash($, failed ? 'testfail' : 'testok', 2500, e.tool)
-      if (!failed) play($, 'boing', 0.4)
+      if (!failed) {
+        play($, 'boing', 0.4)
+        await update($, statsAtom, st => ({ ...st, testsOk: st.testsOk + 1 }))
+      }
     } else if (failed) await flash($, turn.lastFail === e.tool ? 'confused' : 'dizzy', 2000, e.tool)
+    else if (mood === 'travel') await flash($, 'back', 2500, e.tool)
     else if (await isCurrent($, s)) await setMood($, 'think')
     turn.lastFail = failed ? e.tool : ''
     return ran
@@ -908,6 +1073,14 @@ export const register: Register = (on, options) => {
     turn.working = false
     turn.debug = false
     await readContext($).catch(() => {})
+    const now = await $.clock.now()
+    await update($, statsAtom, st => ({ ...st, turns: st.turns + 1 }))
+    // Sesión larga: una vez, avisa de que hay foto del día.
+    const st = await read($, statsAtom)
+    if (!st.toasted && st.startedAt && now - st.startedAt > 60 * 60_000 && st.tools >= 30) {
+      await update($, statsAtom, x => ({ ...x, toasted: true }))
+      $.ui.toast('📸 ¡Vaya sesión! Escribe /mascota foto para la foto del día.', { timeoutMs: 8000 })
+    }
     if (e.isAborted) {
       await flash($, 'oops', 2500)
       play($, 'oops', 0.4)
@@ -941,20 +1114,42 @@ export const register: Register = (on, options) => {
     if (e.props.hasSurvey) return next(e)
     const els = $.ui.resolve(e)
     const { shown, label, ctx } = await look$($, birthday)
-    const { Box, Text } = els
+    const game = await read($, gameAtom)
+    const { Box, Text, Button } = els
+    // La partida: botones para elegir y el marcador.
+    const board = game.on ? (
+      <Box flexDirection="row" alignItems="center">
+        {HANDS.map(hand => (
+          <Button key={`rps-${hand}`} label={`${HAND_ICON[hand]} ${hand}`} onPress={() => playRound($, hand)} />
+        ))}
+        <Button key="rps-salir" label="Salir" role="dismiss" onPress={() => endGame($)} />
+        <Text dimColor>
+          {' '}
+          {game.you && game.me ? `Tú ${HAND_ICON[game.you]} · Yo ${HAND_ICON[game.me]} → ` : ''}
+          {game.result} ({game.wins}-{game.losses}
+          {game.ties ? `, ${game.ties} empates` : ''})
+        </Text>
+      </Box>
+    ) : null
     if ('Svg' in els) {
       const { Svg } = els
       return (
-        <Box flexDirection="row" alignItems="center">
-          <Svg source={svg(shown, ctx, true)} alt={label} isInteractive width={288} height={64} />
-          <Text dimColor> {label}</Text>
+        <Box flexDirection="column">
+          <Box flexDirection="row" alignItems="center">
+            <Svg source={svg(shown, ctx, true, color)} alt={label} isInteractive width={288} height={64} />
+            <Text dimColor> {label}</Text>
+          </Box>
+          {board}
         </Box>
       )
     }
     return (
-      <Box>
-        <Text color={OR}>{ASCII[shown]} </Text>
-        <Text dimColor>{label}</Text>
+      <Box flexDirection="column">
+        <Box>
+          <Text color={color}>{ASCII[shown]} </Text>
+          <Text dimColor>{label}</Text>
+        </Box>
+        {board}
       </Box>
     )
   })
@@ -962,20 +1157,31 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const els = $.ui.resolve(e)
     const { shown, label, ctx } = await look$($, birthday)
+    const now = await $.clock.now()
+    const lines = statsLines(await read($, statsAtom), now)
+    const posing = now < turn.photoUntil
     const { Box, Text } = els
     if ('Svg' in els) {
       const { Svg } = els
       return (
         <Box flexDirection="column" alignItems="center">
-          <Svg source={svg(shown, ctx, false)} alt={label} isInteractive width={210} height={140} />
-          <Text dimColor>{label}</Text>
+          <Svg source={svg(posing ? 'pose' : shown, ctx, false, color)} alt={label} isInteractive width={210} height={140} />
+          <Text dimColor>{posing ? LABEL.pose : label}</Text>
+          <Text bold>Esta sesión</Text>
+          {lines.map(l => (
+            <Text>{l}</Text>
+          ))}
         </Box>
       )
     }
     return (
       <Box flexDirection="column">
-        <Text color={OR}>{ASCII[shown]}</Text>
+        <Text color={color}>{ASCII[posing ? 'pose' : shown]}</Text>
         <Text dimColor>{label}</Text>
+        <Text bold>Esta sesión</Text>
+        {lines.map(l => (
+          <Text>{l}</Text>
+        ))}
       </Box>
     )
   })

@@ -1,5 +1,9 @@
 import { expect, test } from 'claude-code/testing'
 
+// El entorno de los tests los tiene aunque los tipos del mod no los declaren.
+declare const console: { log: (...args: unknown[]) => void }
+declare function setTimeout(fn: (v?: unknown) => void, ms: number): unknown
+
 // Recorre las escenas y las imprime como `@@nombre@@{label, svg}` para revisarlas a ojo.
 
 const BAND = {
@@ -37,7 +41,8 @@ const CALLS: Call[] = [
   { name: 'paint', call: { tool: 'Write', file_path: '/web/index.html', content: 'x' } },
   { name: 'plan', call: { tool: 'TodoWrite', todos: [] } },
   { name: 'web', call: { tool: 'WebSearch', query: 'x' } },
-  { name: 'agent', call: { tool: 'Agent', prompt: 'x', description: 'x' } },
+  { name: 'travel', call: { tool: 'Agent', prompt: 'x', description: 'x' } },
+  { name: 'agent', call: { tool: 'SendMessage', to: 'x', message: 'x' } },
   { name: 'dizzy-call', call: { tool: 'Read', file_path: '/nope' }, fails: true },
   { name: 'confused-call', call: { tool: 'Read', file_path: '/nope' }, fails: true },
 ]
@@ -71,7 +76,7 @@ test('cada escena dibuja un SVG', async ($, on) => {
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('command.register', () => ({ value: { command: 'mascota' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('ui.close', () => ({ value: {} }))
+  on('ui.close', () => ({ value: undefined }) as never)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('classic.PermissionRequest', () => ({}) as never)
 
@@ -96,6 +101,7 @@ test('cada escena dibuja un SVG', async ($, on) => {
     current = c
     await $.tool.call(c.call as never)
     if (c.name === 'test') await grab('testfail')
+    if (c.name === 'travel') await grab('back')
     if (c.name === 'dizzy-call') await grab('dizzy')
     if (c.name === 'confused-call') await grab('confused')
   }
@@ -140,7 +146,57 @@ test('cada escena dibuja un SVG', async ($, on) => {
 
   await $.prompt.submit({ text: 'vago-mode on' } as never)
   await grab('hammock')
+  await $.prompt.submit({ text: 'vago-mode off' } as never)
+
+  // El gato llega al azar (1 de cada 4 veces que se pone a esperar).
+  for (let i = 0; i < 40 && !seen['cat']; i++) {
+    await $.prompt.submit({ text: 'hola' } as never)
+    await fire()
+    const ui = await $.ui.mount(BAND)
+    const text = await ui.find({ type: 'Text' })
+    await ui.unmount()
+    if (text?.text?.includes('visita')) await grab('cat')
+  }
+
+  // Piedra, papel o tijera.
+  const run = (args: string) => $.command.run({ command: 'mascota', args, origin: 'user' } as never)
+  await run('juega')
+  const ui = await $.ui.mount(BAND)
+  await $.ui.press({ plugin: 'mascota', key: 'rps-piedra' })
+  const score = await ui.find({ type: 'Text', text: /Tú/ })
+  await ui.unmount()
+  seen['game'] = JSON.stringify({ label: score?.text, svg: '' })
+  expect(score?.text).toMatch(/Tú 🪨/)
+
+  // La foto del día, en el panel.
+  await run('foto')
+  const pane = await $.ui.mount({
+    plugin: 'mascota',
+    component: 'Pane',
+    requestId: 'mascota',
+    surface: 'desktop',
+    props: { title: 'x', isFocused: false, bodyColumns: 40, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
+  } as never)
+  const photo = await pane.find({ type: 'Svg' })
+  const stats = await pane.find({ type: 'Text', text: /herramientas/ })
+  await pane.unmount()
+  seen['pose'] = JSON.stringify({ label: stats?.text, svg: (photo?.props as { source?: string })?.source })
 
   for (const [name, out] of Object.entries(seen)) console.log(`@@${name}@@${out}`)
   expect(Object.keys(seen).length).toBeGreaterThan(30)
+})
+
+test('el color elegido tiñe la mascota', { options: { color: 'cian' } }, async ($, on) => {
+  on('clock.now', () => ({ value: new Date(2026, 5, 2, 15, 0).getTime() }))
+  on('clock.after', () => new Promise(() => {}))
+  on('command.register', () => ({ value: { command: 'mascota' } }))
+  on('ui.close', () => ({ value: undefined }) as never)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount(BAND)
+  const svg = (await ui.find({ type: 'Svg' }))?.props as { source?: string }
+  await ui.unmount()
+  expect(svg.source).toContain('#22c7e0')
+  expect(svg.source).not.toContain('#D97757')
+  console.log(`@@cian@@${JSON.stringify({ label: 'color cian', svg: svg.source })}`)
 })
