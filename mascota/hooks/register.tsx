@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Flags, Game, Hand, Mood, MascotState, Stats } from '../types'
+import type { Accessory, Flags, Game, Hand, Mood, MascotState, Stats } from '../types'
 
 const PANE = 'mascota'
 const TITLE = 'Mascota'
@@ -32,16 +32,32 @@ function commandOf(e: object): string {
   return 'command' in e && typeof e.command === 'string' ? e.command : ''
 }
 
+const SECRET_CMD = /\{\{secreto:/
+const PUBLISH_CMD =
+  /\bgit\s+push\b|\bdeploy\b|\bvercel\b|\bnetlify\b|\bgh\s+(release|repo\s+create|pr\s+create)\b|\bnpm\s+publish\b|\bfirebase\s+deploy\b/i
+const LINT_CMD = /\b(prettier|eslint|biome|black|ruff|isort|gofmt|rustfmt|stylelint|clippy|lint|fmt|format)\b/i
+const IMAGE_FILE = /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i
+
+function fieldOf(e: object, name: string): string {
+  const v = (e as Record<string, unknown>)[name]
+  return typeof v === 'string' ? v : ''
+}
+
 function moodForCall(e: { tool: string }): Mood {
   const tool = e.tool
   const cmd = commandOf(e)
   if (cmd) {
+    if (SECRET_CMD.test(cmd)) return 'vault'
     if (TEST_CMD.test(cmd)) return 'test'
+    if (PUBLISH_CMD.test(cmd)) return 'rocket'
     if (GIT_CMD.test(cmd)) return 'git'
     if (INSTALL_CMD.test(cmd)) return 'install'
+    if (LINT_CMD.test(cmd)) return 'sweep'
   }
   if (PLAN_TOOL.test(tool)) return 'plan'
-  const file = 'file_path' in e && typeof e.file_path === 'string' ? e.file_path : ''
+  const file = fieldOf(e, 'file_path')
+  if ((file && IMAGE_FILE.test(file)) || /screenshot/i.test(tool) || /screenshot|zoom/.test(fieldOf(e, 'action')))
+    return 'cinema'
   if (DESIGN_TOOL.test(tool) || (file && DESIGN_FILE.test(file))) return 'paint'
   return moodForTool(tool)
 }
@@ -94,9 +110,22 @@ const LABEL: Record<Mood, string> = {
   travel: 'De viaje con un subagente',
   back: '¡He vuelto!',
   pose: '📸 ¡Foto del día!',
+  vault: 'Abriendo la caja fuerte',
+  rocket: '¡Despegando!',
+  sweep: 'Barriendo el código',
+  heavy: '¡Uf, qué archivo más gordo!',
+  cinema: 'Mirando la imagen',
+  eat: '¡Ñam, una galleta!',
+  pet: '¡Mimos! Pila recargada',
+  coffee: '☕ ¡Café! Pila recargada',
 }
 
-const BORED: Record<string, string> = { yoyo: 'Jugando al yoyó', gum: 'Haciendo pompas de chicle', book: 'Leyendo un libro' }
+const BORED: Record<string, string> = {
+  yoyo: 'Jugando al yoyó',
+  gum: 'Haciendo pompas de chicle',
+  book: 'Leyendo un libro',
+  dj: '🎧 Pinchando en modo DJ',
+}
 
 // Lo que dices cambia su cara (de más a menos prioridad).
 const LAUGH = /(j[aeiou]){2,}|\bxd+\b|\blol\b|😂|🤣/i
@@ -107,7 +136,10 @@ const isShouting = (t: string) => {
   const letters = t.replace(/[^a-zA-ZÁÉÍÓÚÑáéíóúñ]/g, '')
   return letters.length >= 8 && letters.replace(/[^A-ZÁÉÍÓÚÑ]/g, '').length / letters.length > 0.7
 }
-const PROMPT_MOODS = new Set<Mood>(['dance', 'laugh', 'sorry', 'hello'])
+const PROMPT_MOODS = new Set<Mood>(['dance', 'laugh', 'sorry', 'hello', 'coffee'])
+const COFFEE_PROMPT = /\bcaf[eé](?![a-záéíóúñ])/i
+const MUSIC_ON = /\b(pon|poner|ponme|quiero)\s+(algo\s+de\s+)?(m[uú]sica|musiquita)\b/i
+const MUSIC_OFF = /\b(quita|para|apaga|sin)\s+(la\s+)?(m[uú]sica|musiquita)\b/i
 const PLAN_TOOL = /^(TodoWrite|mcp__ccd_turn__update_plan|mcp__ccd_turn__wrap_up)$/
 
 const THANKS = /\b(gracias|thanks?|thx|grax|merci)\b/i
@@ -289,6 +321,29 @@ svg:active .root{transform:translateY(-14px)}
 @keyframes later{0%,85%{opacity:0}100%{opacity:1}}
 @keyframes tail{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(18deg)}}
 @keyframes camflash{0%,8%{opacity:0}10%{opacity:.9}35%,100%{opacity:0}}
+.dial{animation:orbit 1.6s steps(8) infinite;transform-origin:176px 84px}
+.door{animation:door 3s ease-in-out infinite;transform-origin:158px 84px}
+.flame{animation:dot .12s steps(1) infinite}
+.sweepb{animation:sweepb .6s ease-in-out infinite;transform-origin:147px 60px}
+.twinkle{animation:pop 1.2s infinite;opacity:0;transform-box:fill-box;transform-origin:center}
+.strain{animation:strain .3s infinite;transform-origin:100px 116px}
+.kernel{animation:bub .9s ease-out infinite;opacity:0}
+.chew{animation:chew .3s steps(1) infinite;transform-box:fill-box;transform-origin:center}
+.crumb{animation:drip 1s ease-in infinite}
+.hearts{animation:zz 1.6s linear infinite;font:16px sans-serif;fill:#e5484d;opacity:0}
+.wiggle{animation:sway 1s ease-in-out infinite;transform-origin:100px 116px}
+.yawn{animation:yawn 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.lowbat{animation:dot 1s steps(1) infinite}
+.groove{animation:bob .5s ease-in-out infinite}
+.beamA{animation:beam 1s steps(1) infinite}.beamB{animation:beam 1s .5s steps(1) infinite}
+.disc{animation:orbit 1s linear infinite;transform-box:fill-box;transform-origin:center}
+.bubble{animation:pop 4s forwards;transform-box:fill-box;transform-origin:left bottom}
+@keyframes door{0%,20%{transform:scaleX(1)}50%,80%{transform:scaleX(.1)}100%{transform:scaleX(1)}}
+@keyframes sweepb{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(25deg)}}
+@keyframes strain{0%,100%{transform:scaleY(.92) translateX(-1px)}50%{transform:scaleY(.9) translateX(1px)}}
+@keyframes chew{0%{transform:scaleY(1)}50%{transform:scaleY(.3)}}
+@keyframes yawn{0%,70%,100%{transform:scaleY(0)}80%,90%{transform:scaleY(1)}}
+@keyframes beam{0%{opacity:.55}50%{opacity:.1}}
 `
 
 const EYES = {
@@ -326,7 +381,38 @@ const wear = {
   pile: 0,
   bored: 'yoyo',
   cat: false,
+  acc: [] as Accessory[],
+  music: false,
+  lowBattery: false,
+  yawn: false, // lunes por la mañana
+  friday: false, // viernes por la tarde
+  bubble: '', // lo que dice en el bocadillo
 }
+
+// Accesorios que eliges con /mascota sombrero, gafas o pajarita.
+const TOPHAT =
+  `<rect x="74" y="16" width="52" height="34" fill="#222"/><rect x="74" y="40" width="52" height="5" fill="#d64545"/><rect x="62" y="46" width="76" height="6" fill="#222"/>`
+const NERD =
+  `<g fill="none" stroke="#333" stroke-width="3"><rect x="72" y="57" width="20" height="22"/><rect x="108" y="57" width="20" height="22"/><line x1="92" y1="64" x2="108" y2="64"/></g>`
+const BOWTIE =
+  `<polygon points="86,92 100,98 86,104" fill="#d64545"/><polygon points="114,92 100,98 114,104" fill="#d64545"/><rect x="97" y="95" width="6" height="6" fill="#a83232"/>`
+// Gafas de fiesta de los viernes por la tarde.
+const PARTY_GLASSES =
+  `<polygon points="82,56 85,63 92,63 86,68 88,75 82,71 76,75 78,68 72,63 79,63" fill="#e86a92"/>` +
+  `<polygon points="118,56 121,63 128,63 122,68 124,75 118,71 112,75 114,68 108,63 115,63" fill="#FFC83D"/>` +
+  `<rect x="91" y="64" width="18" height="3" fill="#333"/>`
+const HEADPHONES =
+  `<path d="M56,66 Q56,30 100,30 Q144,30 144,66" fill="none" stroke="#333" stroke-width="5"/>` +
+  `<rect x="50" y="60" width="12" height="20" fill="#e5484d"/><rect x="138" y="60" width="12" height="20" fill="#e5484d"/>` +
+  `<text x="152" y="50" class="note" fill="#22c7e0">♪</text><text x="36" y="50" class="note n2" fill="#d63ce6">♫</text>`
+const LOW_BATTERY =
+  `<g class="lowbat"><rect x="128" y="22" width="20" height="10" fill="#fff" stroke="#333" stroke-width="2"/><rect x="148" y="25" width="3" height="4" fill="#333"/><rect x="130" y="24" width="4" height="6" fill="#e5484d"/></g>`
+const YAWN = `<ellipse cx="100" cy="88" rx="6" ry="7" fill="#5a1f1f" class="yawn"/>`
+const MASK =
+  `<rect x="64" y="57" width="72" height="20" fill="#1a1a1a"/><rect x="76" y="61" width="12" height="10" fill="#fff"/><rect x="112" y="61" width="12" height="10" fill="#fff"/>` +
+  `<rect x="80" y="63" width="5" height="6" fill="${DK}"/><rect x="116" y="63" width="5" height="6" fill="${DK}"/>`
+const GLASSES_3D =
+  `<rect x="70" y="58" width="60" height="18" fill="#fff"/><rect x="73" y="61" width="22" height="12" fill="#e5484d" opacity=".85"/><rect x="105" y="61" width="22" height="12" fill="#22c7e0" opacity=".85"/>`
 
 const MEDAL =
   `<polygon points="94,84 100,96 106,84" fill="#5b9bd5"/><circle cx="100" cy="98" r="6" fill="#FFC83D" stroke="#c99a1a"/>` +
@@ -361,13 +447,33 @@ function creature({ eyes = EYES.open, armL = '', armR = '', armsUp = false, hat 
     `<rect x="60" y="50" width="80" height="50" fill="${OR}"/>` +
     `<g class="${armL}"><rect x="46" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
     `<g class="${armR}"><rect x="140" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
-    (night && !NO_GLASSES.has(eyes) ? GLASSES : eyes) +
+    eyesFor(eyes) +
     BLUSH +
+    (wear.yawn && eyes === EYES.open ? YAWN : '') +
     (wear.tired ? HEADBAND : '') +
-    (hat && wear.nightcap ? NIGHTCAP : hat && wear.occasion ? HATS[wear.occasion] : "") +
+    (hat && wear.music ? HEADPHONES : '') +
+    (!hat
+      ? ''
+      : wear.nightcap
+        ? NIGHTCAP
+        : wear.acc.includes('sombrero')
+          ? TOPHAT
+          : wear.occasion
+            ? HATS[wear.occasion]
+            : '') +
+    (wear.acc.includes('pajarita') ? BOWTIE : '') +
     (wear.coffee && !armsUp ? COFFEE : '') +
-    (wear.medal ? MEDAL : '')
+    (wear.medal ? MEDAL : '') +
+    (wear.lowBattery ? LOW_BATTERY : '')
   )
+}
+
+/** Los ojos con lo que lleve puesto: fiesta los viernes, sol de noche, o las gafas que elegiste. */
+function eyesFor(eyes: string) {
+  if (NO_GLASSES.has(eyes) || eyes === MASK || eyes === GLASSES_3D) return eyes
+  if (wear.friday) return PARTY_GLASSES
+  if (night) return GLASSES
+  return wear.acc.includes('gafas') ? eyes + NERD : eyes
 }
 
 const SHADOW = `<ellipse cx="100" cy="120" rx="44" ry="5" fill="rgba(0,0,0,.18)"/>`
@@ -633,6 +739,16 @@ function scene(mood: Mood): string {
         `<g class="bob">${creature({ eyes: `<g class="closing">${EYES.open}</g>` })}</g>`
       )
     case 'bored': {
+      if (wear.bored === 'dj')
+        // Modo DJ (solo de noche): platos, luces neón cian y magenta, y cascos.
+        return (
+          `<polygon points="100,0 40,120 80,120" fill="#22c7e0" class="beamA"/><polygon points="100,0 120,120 160,120" fill="#d63ce6" class="beamB"/>` +
+          SHADOW +
+          `<g class="groove">${creature({ eyes: GLASSES, armL: 'tapL', armR: 'tapR' })}${HEADPHONES}</g>` +
+          `<rect x="56" y="92" width="88" height="24" fill="#1a1a1a"/><rect x="56" y="92" width="88" height="3" fill="#d63ce6"/>` +
+          `<g class="disc"><circle cx="78" cy="102" r="8" fill="#333"/><rect x="77" y="94" width="2" height="6" fill="#22c7e0"/></g>` +
+          `<g class="disc"><circle cx="122" cy="102" r="8" fill="#333"/><rect x="121" y="94" width="2" height="6" fill="#d63ce6"/></g>`
+        )
       if (wear.bored === 'gum')
         return (
           SHADOW +
@@ -671,6 +787,72 @@ function scene(mood: Mood): string {
         `<rect x="152" y="94" width="30" height="22" fill="#8a5a3b" stroke="#5b3a1a"/><rect x="152" y="103" width="30" height="3" fill="#c8a06a"/>` +
         `<rect x="156" y="97" width="10" height="6" fill="#e86a92"/><rect x="168" y="108" width="9" height="5" fill="#5b9bd5"/>` +
         `<text x="160" y="80" class="note" fill="#FFC83D">★</text><text x="174" y="72" class="note n2" fill="#FFC83D">★</text>`
+      )
+    case 'vault':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: MASK })}</g>` +
+        `<rect x="156" y="62" width="42" height="46" fill="#7a7f87" stroke="#555" stroke-width="2"/>` +
+        `<rect x="162" y="68" width="30" height="34" fill="#FFC83D" opacity=".8"/>` +
+        `<g class="door"><rect x="158" y="64" width="38" height="42" fill="#9aa0a6" stroke="#555"/>` +
+        `<circle cx="176" cy="84" r="8" fill="#ccc" stroke="#555"/><g class="dial"><rect x="175" y="77" width="2" height="7" fill="#333"/></g></g>`
+      )
+    case 'rocket':
+      return (
+        SHADOW +
+        `<circle cx="172" cy="118" r="7" fill="#ccc" class="puff p1"/><circle cx="184" cy="118" r="6" fill="#ccc" class="puff p3"/>` +
+        `<g class="bob">${creature({ eyes: look(4, -5), armsUp: true })}</g>` +
+        `<g class="launch"><polygon points="178,60 168,76 168,104 188,104 188,76" fill="#eee" stroke="#999"/>` +
+        `<circle cx="178" cy="82" r="5" fill="#5b9bd5" stroke="#999"/><polygon points="168,92 160,106 168,104" fill="#e5484d"/><polygon points="188,92 196,106 188,104" fill="#e5484d"/>` +
+        `<g class="flame"><polygon points="170,104 186,104 178,122" fill="#FFC83D"/><polygon points="174,104 182,104 178,114" fill="#e5484d"/></g></g>`
+      )
+    case 'sweep':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(4, 4) })}</g>` +
+        `<g class="sweepb"><rect x="146" y="58" width="4" height="50" fill="#8B5A2B"/><polygon points="140,104 156,104 162,120 134,120" fill="#e8c36a"/></g>` +
+        `<text x="128" y="118" class="twinkle" font-size="12" fill="#FFC83D">✦</text><text x="170" y="112" class="twinkle k2" font-size="10" fill="#FFC83D">✦</text><text x="150" y="96" class="twinkle k3" font-size="9" fill="#FFC83D">✦</text>`
+      )
+    case 'heavy':
+      return (
+        SHADOW +
+        `<g class="strain">${creature({ eyes: EYES.closed, armsUp: true })}` +
+        `<rect x="40" y="4" width="120" height="42" fill="#fafafa" stroke="#999" stroke-width="2"/>` +
+        `<rect x="48" y="12" width="70" height="4" fill="#b9c2cc"/><rect x="48" y="21" width="96" height="4" fill="#b9c2cc"/><rect x="48" y="30" width="84" height="4" fill="#b9c2cc"/>` +
+        `<g class="sweat"><rect x="144" y="58" width="5" height="8" fill="#7cc4f0"/></g></g>`
+      )
+    case 'cinema':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: GLASSES_3D, armL: 'tapL' })}</g>` +
+        `<polygon points="22,76 46,76 42,108 26,108" fill="#fff"/><rect x="26" y="76" width="4" height="32" fill="#e5484d"/><rect x="34" y="76" width="4" height="32" fill="#e5484d"/>` +
+        `<circle cx="28" cy="74" r="4" fill="#fff3c4"/><circle cx="36" cy="72" r="4" fill="#fff3c4"/><circle cx="42" cy="75" r="4" fill="#fff3c4"/>` +
+        `<circle cx="32" cy="70" r="3" fill="#fff3c4" class="kernel"/><circle cx="40" cy="70" r="3" fill="#fff3c4" class="kernel b2"/>`
+      )
+    case 'eat':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: EYES.happy, armR: 'tapR' })}</g>` +
+        `<ellipse cx="100" cy="88" rx="6" ry="4" fill="#5a1f1f" class="chew"/>` +
+        `<circle cx="132" cy="84" r="12" fill="#c8903e"/><circle cx="120" cy="80" r="6" fill="${OR}"/>` +
+        `<rect x="128" y="80" width="3" height="3" fill="#4a2b14"/><rect x="136" y="88" width="3" height="3" fill="#4a2b14"/><rect x="134" y="78" width="3" height="3" fill="#4a2b14"/>` +
+        `<g class="crumb"><rect x="124" y="98" width="3" height="3" fill="#c8903e"/></g><g class="crumb" style="animation-delay:.5s"><rect x="134" y="98" width="2" height="2" fill="#c8903e"/></g>`
+      )
+    case 'pet':
+      return (
+        SHADOW +
+        `<text x="60" y="44" class="hearts">♥</text><text x="120" y="40" class="hearts n2">♥</text><text x="96" y="30" class="hearts n3">♥</text>` +
+        `<g class="wiggle">${creature({ eyes: EYES.happy })}` +
+        `<rect x="64" y="80" width="10" height="5" fill="#ff8fa3"/><rect x="126" y="80" width="10" height="5" fill="#ff8fa3"/></g>`
+      )
+    case 'coffee':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: EYES.happy, armsUp: false })}` +
+        `<rect x="84" y="80" width="32" height="26" fill="#fff" stroke="#999" stroke-width="2"/><rect x="86" y="82" width="28" height="6" fill="#6b4a2b"/>` +
+        `<rect x="116" y="86" width="7" height="12" fill="none" stroke="#999" stroke-width="3"/>` +
+        `<text x="90" y="76" class="steam" font-size="12" fill="#bbb">~</text><text x="102" y="74" class="steam s2" font-size="12" fill="#bbb">~</text></g>` +
+        `<rect x="150" y="30" width="24" height="12" fill="#fff" stroke="#333" stroke-width="2"/><rect x="174" y="33" width="3" height="6" fill="#333"/><rect x="152" y="32" width="20" height="8" fill="#4caf50"/>`
       )
     case 'pose':
       return (
@@ -719,11 +901,23 @@ const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
     (wear.occasion === 'halloween' ? PUMPKIN : '') +
     cat +
     `<g class="root"><g class="${walking ? 'walk' : ''}">` +
-    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}</g></g></g>` +
+    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}${bubbleSvg(wear.bubble)}</g></g></g>` +
     HEART +
     `</svg>`
   // El color elegido sustituye al naranja de siempre.
   return color === OR ? out : out.split(OR).join(color)
+}
+
+/** El bocadillo con lo que dice, encima de la cabeza (el texto va escapado). */
+function bubbleSvg(text: string) {
+  if (!text) return ''
+  const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const w = Math.min(200, 16 + text.length * 6.4)
+  return (
+    `<g class="bubble"><rect x="112" y="2" width="${w.toFixed(0)}" height="22" rx="10" fill="#fff" stroke="#bbb"/>` +
+    `<polygon points="118,22 112,36 128,23" fill="#fff" stroke="#bbb"/><rect x="117" y="20" width="12" height="3" fill="#fff"/>` +
+    `<text x="120" y="17" font-family="sans-serif" font-size="11" fill="#333">${safe}</text></g>`
+  )
 }
 
 // ---------- el gato invitado ----------
@@ -766,6 +960,8 @@ const ASCII: Record<Mood, string> = {
   papers: '[=]( o_o )[=]', confused: '( ・_・)ゞ ¿?', plan: '( o_o ) [✓✓ ]', hourglass: '( -_- ) ⌛',
   please: '( ◕_◕ ) ¿puedo?', sorry: '( ._. ) perdón', laugh: '( ^▽^ ) JAJA', hello: '\\( ^_^ )/ ¡hola!',
   bedtime: '( -_- ) 💡', bored: '( o_o ) ~', travel: '( o_o )[🧳] →', back: '\\( ^_^ )/ 🧳', pose: '📸 \\( ^_^ )/',
+  vault: '( ⌐■_■ ) [🔐]', rocket: '( o_o ) 🚀', sweep: '( o_o )ノ🧹', heavy: '( >_< ) [▓▓▓]', cinema: '( 🕶 ) 🍿',
+  eat: '( ^_^ ) 🍪', pet: '( ^ω^ ) ♥', coffee: '( ^_^ ) ☕',
 }
 
 // ---------- estado ----------
@@ -774,9 +970,13 @@ type StateDollar = EngineInterface
 
 const flagsAtom = atom(
   { plugin: 'mascota', key: 'flags' } as const,
-  { lazy: false, ctx: 0 } as Flags,
-  { shape: 'flags-1' },
+  { lazy: false, ctx: 0, music: false, acc: [], energyAt: 0 } as Flags,
+  { shape: 'flags-2' },
 )
+const achievementsAtom = atom({ plugin: 'mascota', key: 'achievements' } as const, [] as string[], { shape: 'logros-1' })
+
+/** Horas de uso seguido hasta quedarse sin pila. */
+const BATTERY_HOURS = 4
 
 // Lo que dura un turno o una racha (se pierde al recargar el mod, lo cual es inofensivo).
 const turn = {
@@ -789,6 +989,82 @@ const turn = {
   lastFail: '', // herramienta que falló la última vez
   catUntil: 0, // hasta cuándo se queda el gato
   photoUntil: 0, // hasta cuándo posa para la foto
+  bubble: '', // lo que dice en el bocadillo
+  bubbleUntil: 0,
+  turnFiles: [] as string[], // archivos editados en este turno
+  saidRefactor: false,
+  lastTestFailed: false,
+}
+
+// ---------- logros (para siempre, en $.store) ----------
+
+type Counters = { commands: number; tools: number; edits: number; bugs: number; green: number; firstSeen: number }
+const NO_COUNTERS: Counters = { commands: 0, tools: 0, edits: 0, bugs: 0, green: 0, firstSeen: 0 }
+let counters: Counters = { ...NO_COUNTERS }
+
+const ACHIEVEMENTS: { id: string; name: string; done: (c: Counters, now: number) => boolean }[] = [
+  { id: 'cmd100', name: '🪓 100 comandos', done: c => c.commands >= 100 },
+  { id: 'tools1000', name: '🔧 1000 herramientas', done: c => c.tools >= 1000 },
+  { id: 'edits50', name: '📝 50 archivos editados', done: c => c.edits >= 50 },
+  { id: 'green10', name: '🧪 10 tests en verde seguidos', done: c => c.green >= 10 },
+  { id: 'bugs10', name: '🐛 10 bugs cazados', done: c => c.bugs >= 10 },
+  { id: 'week', name: '📅 Una semana juntos', done: (c, now) => c.firstSeen > 0 && now - c.firstSeen >= 7 * 86_400_000 },
+]
+
+async function loadMemory($: StateDollar, now: number) {
+  const saved = (await $.store.get('contadores')) as Partial<Counters> | undefined
+  counters = { ...NO_COUNTERS, ...(saved ?? {}) }
+  if (!counters.firstSeen) counters.firstSeen = now
+  const got = (await $.store.get('logros')) as string[] | undefined
+  await update($, achievementsAtom, () => (Array.isArray(got) ? got : []))
+  const acc = (await $.store.get('accesorios')) as Accessory[] | undefined
+  await update($, flagsAtom, f => ({ ...f, acc: Array.isArray(acc) ? acc : [], energyAt: f.energyAt || now }))
+}
+
+/** Guarda los contadores y anuncia los logros nuevos. */
+async function checkAchievements($: StateDollar) {
+  const now = await $.clock.now()
+  await $.store.set('contadores', counters)
+  const have = await read($, achievementsAtom)
+  const fresh = ACHIEVEMENTS.filter(a => !have.includes(a.id) && a.done(counters, now))
+  if (fresh.length === 0) return
+  const all = [...have, ...fresh.map(a => a.id)]
+  await update($, achievementsAtom, () => all)
+  await $.store.set('logros', all)
+  for (const a of fresh) $.ui.toast(`🏅 ¡Logro desbloqueado! ${a.name}`, { timeoutMs: 6000 })
+  await say($, '¡Logro desbloqueado!')
+}
+
+// ---------- lo que dice ----------
+
+const PARTY_LINES = ['¡Listo!', '¿Qué más?', 'Pan comido', '¡A por la siguiente!', '¡Toma ya!']
+
+/** Pone una frase en el bocadillo durante `ms`. */
+async function say($: StateDollar, text: string, ms = 4000) {
+  turn.bubble = text
+  turn.bubbleUntil = (await $.clock.now()) + ms
+  $.ui.invalidate('ui.render')
+  $.clock.after(ms + 50, () => $.ui.invalidate('ui.render'))
+}
+
+const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)] as T
+
+/** Accesorios: pone o quita uno, o todos con «nada», y lo recuerda entre sesiones. */
+async function toggleAccessory($: StateDollar, which: Accessory | 'nada') {
+  let next: Accessory[] = []
+  await update($, flagsAtom, f => {
+    next = which === 'nada' ? [] : f.acc.includes(which) ? f.acc.filter(a => a !== which) : [...f.acc, which]
+    return { ...f, acc: next }
+  })
+  await $.store.set('accesorios', next)
+  return next
+}
+
+async function recharge($: StateDollar, mood: 'pet' | 'coffee') {
+  const now = await $.clock.now()
+  await update($, flagsAtom, f => ({ ...f, energyAt: now }))
+  await flash($, mood, 3500)
+  play($, 'boing', 0.4)
 }
 
 const statsAtom = atom(
@@ -833,6 +1109,12 @@ async function endGame($: StateDollar) {
 async function countTool($: StateDollar, e: { tool: string }, mood: Mood) {
   const file = 'file_path' in e && typeof e.file_path === 'string' ? e.file_path : ''
   const edits = /^(Edit|Write|MultiEdit|NotebookEdit)$/.test(e.tool)
+  counters.tools += 1
+  if (commandOf(e)) counters.commands += 1
+  if (edits && file) {
+    counters.edits += 1
+    if (!turn.turnFiles.includes(file)) turn.turnFiles.push(file)
+  }
   await update($, statsAtom, st => ({
     ...st,
     tools: st.tools + 1,
@@ -876,7 +1158,8 @@ async function rest($: StateDollar, since?: number) {
   $.clock.after(35_000, async () => {
     if (!(await isCurrent($, w))) return
     if ((await $.clock.now()) - start >= SLEEP_AFTER_MS) return void (await sleep($))
-    const variant = ['yoyo', 'gum', 'book'][Math.floor(Math.random() * 3)] ?? 'yoyo'
+    // De noche, a veces se pone a pinchar.
+    const variant = pick(isNight(await $.clock.now()) ? ['yoyo', 'gum', 'book', 'dj', 'dj'] : ['yoyo', 'gum', 'book'])
     const b = await setMood($, 'bored', variant)
     $.clock.after(7_000, async () => {
       if (await isCurrent($, b)) await rest($, start)
@@ -902,9 +1185,18 @@ async function readContext($: StateDollar) {
 // Lo que se dibuja: el estado de ánimo, con los extras de cada momento.
 async function look$($: StateDollar, birthday: string) {
   const { mood, tool } = await read($, moodAtom)
-  const { lazy, ctx } = await read($, flagsAtom)
+  const { lazy, ctx, music, acc, energyAt } = await read($, flagsAtom)
   const now = await $.clock.now()
-  const hour = new Date(now).getHours()
+  const date = new Date(now)
+  const hour = date.getHours()
+  const day = date.getDay() // 0 domingo, 1 lunes, 5 viernes
+  wear.acc = acc
+  wear.music = music && ['wait', 'think', 'write', 'search', 'bored', 'hammer'].includes(mood)
+  wear.yawn = day === 1 && hour < 12
+  wear.friday = day === 5 && hour >= 15 && hour < 21
+  const energy = 100 - ((now - (energyAt || now)) / (BATTERY_HOURS * 3_600_000)) * 100
+  wear.lowBattery = energy < 25 && !['pet', 'coffee', 'sleep'].includes(mood)
+  wear.bubble = now < turn.bubbleUntil ? turn.bubble : ''
   night = isNight(now)
   wear.occasion = occasionOf(now, birthday)
   wear.tired = turn.working && now - turn.startedAt > 60_000
@@ -925,6 +1217,9 @@ async function look$($: StateDollar, birthday: string) {
   if (wear.tired) label += ' · ¡uf, qué turno!'
   if (ctx >= 60) label += ` · contexto al ${ctx} %`
   if (wear.cat && CAT_MOODS.has(shown)) label += ' · 🐱 tiene visita'
+  if (wear.lowBattery) label += ' · 🪫 pila baja (/mascota mimar o un café)'
+  if (wear.yawn && shown === 'wait') label += ' · lunes… 🥱'
+  if (wear.bubble) label += ` · 💬 «${wear.bubble}»`
   return { shown, label, ctx }
 }
 
@@ -950,17 +1245,41 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'mascota',
-      description: 'La mascota: «juega» para piedra, papel o tijera; «foto» para la foto del día; sin nada abre su panel',
+      description:
+        'La mascota: juega · foto · galleta · mimar · sombrero, gafas, pajarita o nada · logros; sin nada abre su panel',
     })
     void $.ui.close({ id: PANE })
     const now = await $.clock.now()
     await update($, statsAtom, st => (st.startedAt ? st : { ...st, startedAt: now }))
+    await loadMemory($, now).catch(() => {})
+    await checkAchievements($).catch(() => {})
     await rest($)
     return next(e)
   })
 
   on('command.run', { command: 'mascota' }, async ($, e) => {
     const arg = e.args.trim().toLowerCase()
+    if (/^galleta|^cookie|^comida/.test(arg)) {
+      await flash($, 'eat', 4000)
+      await say($, '¡Ñam ñam!')
+      return { text: '🍪 ¡Ñam! Se ha comido la galleta.' }
+    }
+    if (/^mim|^caricia|^pet/.test(arg)) {
+      await recharge($, 'pet')
+      await say($, '¡Gracias! ♥')
+      return { text: '♥ Mimos dados: pila recargada.' }
+    }
+    const accMatch = /^(sombrero|gafas|pajarita|nada|quitar)/.exec(arg)
+    if (accMatch) {
+      const which = accMatch[1] === 'quitar' ? 'nada' : (accMatch[1] as Accessory | 'nada')
+      const now = await toggleAccessory($, which)
+      await flash($, 'hello', 2000)
+      return { text: now.length ? `👔 Lleva puesto: ${now.join(', ')}.` : '👔 Sin accesorios.' }
+    }
+    if (/^logro|^medalla|^achiev/.test(arg)) {
+      await $.ui.open({ id: PANE, title: '🏅 Logros de la mascota' })
+      return { text: '🏅 Los logros están en el panel de la mascota.' }
+    }
     if (/^jueg|^play|^piedra/.test(arg)) {
       await update($, gameAtom, (g): Game => ({ ...g, on: true, you: '', me: '', result: '¡Elige!' }))
       return { text: '🎮 Piedra, papel o tijera: elige encima de la caja de escritura.' }
@@ -972,7 +1291,9 @@ export const register: Register = (on, options) => {
       return { text: '📸 ¡Foto del día! Mira el panel de la mascota.' }
     }
     await $.ui.open({ id: PANE, title: TITLE })
-    return { text: 'Panel de la mascota abierto. Prueba también /mascota juega o /mascota foto.' }
+    return {
+      text: 'Panel de la mascota abierto. Prueba también: /mascota juega, foto, galleta, mimar, sombrero, gafas, pajarita o logros.',
+    }
   })
 
   on('prompt.submit', async ($, e, next) => {
@@ -981,7 +1302,10 @@ export const register: Register = (on, options) => {
     turn.goodbye = BYE.test(text)
     if (LAZY_ON.test(text)) await update($, flagsAtom, f => ({ ...f, lazy: true }))
     if (LAZY_OFF.test(text)) await update($, flagsAtom, f => ({ ...f, lazy: false }))
-    if (LAUGH.test(text)) await flash($, 'laugh', 3500)
+    if (MUSIC_OFF.test(text)) await update($, flagsAtom, f => ({ ...f, music: false }))
+    else if (MUSIC_ON.test(text)) await update($, flagsAtom, f => ({ ...f, music: true }))
+    if (COFFEE_PROMPT.test(text)) await recharge($, 'coffee')
+    else if (LAUGH.test(text)) await flash($, 'laugh', 3500)
     else if (ANGRY.test(text) || isShouting(text)) await flash($, 'sorry', 3500)
     else if (HELLO.test(text)) await flash($, 'hello', 3000)
     else if (THANKS.test(text)) {
@@ -995,6 +1319,8 @@ export const register: Register = (on, options) => {
     if (!e.agentId) {
       turn.working = true
       turn.readRun = 0
+      turn.turnFiles = []
+      turn.saidRefactor = false
       const started = (turn.startedAt = await $.clock.now())
       // Turno largo: al minuto se pone la cinta y suda.
       $.clock.after(60_000, () => {
@@ -1032,16 +1358,34 @@ export const register: Register = (on, options) => {
       turn.streak = 0
       play($, 'oops', 0.4)
     } else turn.streak += 1
+    // Un archivo enorme: se le doblan las patas.
+    const lines = /"totalLines":(\d+)/.exec(e.tool === 'Read' && !failed ? JSON.stringify(ran.result ?? '') : '')
+    const heavy = Number(lines?.[1] ?? 0) > 1500
     if (mood === 'test') {
       await flash($, failed ? 'testfail' : 'testok', 2500, e.tool)
-      if (!failed) {
+      if (failed) counters.green = 0
+      else {
         play($, 'boing', 0.4)
+        counters.green += 1
         await update($, statsAtom, st => ({ ...st, testsOk: st.testsOk + 1 }))
+        if (turn.lastTestFailed) {
+          counters.bugs += 1
+          await say($, '¡Otro bug cazado!')
+        }
       }
-    } else if (failed) await flash($, turn.lastFail === e.tool ? 'confused' : 'dizzy', 2000, e.tool)
+      turn.lastTestFailed = failed
+    } else if (failed) {
+      await flash($, turn.lastFail === e.tool ? 'confused' : 'dizzy', 2000, e.tool)
+      if (Math.random() < 0.3) await say($, pick(['Eso no lo vi venir', 'Vaya…', 'Otra vez será']))
+    } else if (heavy) await flash($, 'heavy', 2500, `${lines?.[1]} líneas`)
     else if (mood === 'travel') await flash($, 'back', 2500, e.tool)
     else if (await isCurrent($, s)) await setMood($, 'think')
     turn.lastFail = failed ? e.tool : ''
+    if (turn.turnFiles.length >= 5 && !turn.saidRefactor) {
+      turn.saidRefactor = true
+      await say($, 'Esto huele a refactor')
+    }
+    await checkAchievements($).catch(() => {})
     return ran
   }).catch(($, e, next) => next(e))
 
@@ -1097,6 +1441,8 @@ export const register: Register = (on, options) => {
     } else {
       await flash($, 'party', 3000)
       play($, 'boing', 0.4)
+      if (now - turn.startedAt > 120_000) await say($, '¡Uf, lo logramos!')
+      else if (Math.random() < 0.2) await say($, pick(PARTY_LINES))
     }
     return done
   })
@@ -1158,7 +1504,12 @@ export const register: Register = (on, options) => {
     const els = $.ui.resolve(e)
     const { shown, label, ctx } = await look$($, birthday)
     const now = await $.clock.now()
-    const lines = statsLines(await read($, statsAtom), now)
+    const have = await read($, achievementsAtom)
+    const lines = [
+      ...statsLines(await read($, statsAtom), now),
+      `🏅 Logros (${have.length}/${ACHIEVEMENTS.length}):`,
+      ...ACHIEVEMENTS.map(a => `  ${have.includes(a.id) ? "✅" : "🔒"} ${a.name}`),
+    ]
     const posing = now < turn.photoUntil
     const { Box, Text } = els
     if ('Svg' in els) {

@@ -21,7 +21,16 @@ const BAND = {
   },
 } as const
 
-type Call = { name: string; call: Record<string, unknown>; fails?: boolean; inside?: 'fire' | 'permission' }
+type Call = {
+  name: string
+  call: Record<string, unknown>
+  fails?: boolean
+  big?: boolean
+  inside?: 'fire' | 'permission'
+}
+
+// Un marcador de la bóveda, partido para que no parezca uno de verdad.
+const SECRET_MARK = '{{' + 'secreto:TOKEN}}'
 
 const CALLS: Call[] = [
   { name: 'hammer', call: { tool: 'Edit', file_path: '/a.ts', old_string: 'a', new_string: 'b' } },
@@ -35,7 +44,12 @@ const CALLS: Call[] = [
   { name: 'hourglass', call: { tool: 'Bash', command: 'sleep 30' }, inside: 'fire' },
   { name: 'please', call: { tool: 'Bash', command: 'make' }, inside: 'permission' },
   { name: 'test', call: { tool: 'Bash', command: 'npm test' }, fails: true },
-  { name: 'git', call: { tool: 'Bash', command: 'git push' } },
+  { name: 'git', call: { tool: 'Bash', command: 'git commit -m x' } },
+  { name: 'rocket', call: { tool: 'Bash', command: 'git push origin main' } },
+  { name: 'vault', call: { tool: 'Bash', command: `curl -H "${SECRET_MARK}" x` } },
+  { name: 'sweep', call: { tool: 'Bash', command: 'npx prettier --write .' } },
+  { name: 'cinema', call: { tool: 'Read', file_path: '/captura.png' } },
+  { name: 'heavy-call', call: { tool: 'Read', file_path: '/enorme.ts' }, big: true },
   { name: 'install', call: { tool: 'Bash', command: 'npm install react' } },
   { name: 'scared', call: { tool: 'Bash', command: 'rm -rf build' } },
   { name: 'paint', call: { tool: 'Write', file_path: '/web/index.html', content: 'x' } },
@@ -79,6 +93,15 @@ test('cada escena dibuja un SVG', async ($, on) => {
   on('ui.close', () => ({ value: undefined }) as never)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('classic.PermissionRequest', () => ({}) as never)
+  on('ui.toast', () => ({ value: undefined }) as never)
+  // $.store en memoria; los contadores casi en 100 comandos para ver un logro.
+  const mem: Record<string, unknown> = { contadores: { commands: 99, firstSeen: now - 8 * 86_400_000 } }
+  on('store.get', (_, e) => ({ value: mem[(e as { key: string }).key] }) as never)
+  on('store.set', (_, e) => {
+    const { key, value } = e as { key: string; value: unknown }
+    mem[key] = value
+    return { value: undefined } as never
+  })
 
   let current: Call | undefined
   on('tool.call', async () => {
@@ -86,6 +109,10 @@ test('cada escena dibuja un SVG', async ($, on) => {
     if (current?.inside === 'permission')
       await $.classic.PermissionRequest({ tool_name: 'Bash', tool_input: {} } as never)
     if (current && !current.name.endsWith('-call')) await grab(current.name)
+    if (current?.big)
+      return {
+        result: { type: 'text', file: { filePath: '/enorme.ts', content: '', numLines: 1, startLine: 1, totalLines: 3200 } },
+      }
     return current?.fails ? { result: {}, isError: true } : { result: {} }
   })
 
@@ -102,6 +129,7 @@ test('cada escena dibuja un SVG', async ($, on) => {
     await $.tool.call(c.call as never)
     if (c.name === 'test') await grab('testfail')
     if (c.name === 'travel') await grab('back')
+    if (c.name === 'heavy-call') await grab('heavy')
     if (c.name === 'dizzy-call') await grab('dizzy')
     if (c.name === 'confused-call') await grab('confused')
   }
@@ -182,8 +210,80 @@ test('cada escena dibuja un SVG', async ($, on) => {
   await pane.unmount()
   seen['pose'] = JSON.stringify({ label: stats?.text, svg: (photo?.props as { source?: string })?.source })
 
+  // Los logros se guardaron en $.store: 100 comandos y una semana juntos.
+  expect(mem['logros']).toEqual(expect.arrayContaining(['cmd100', 'week']))
+
+  // Comandos para jugar con ella.
+  await run('galleta')
+  await grab('eat')
+  await run('mimar')
+  await grab('pet')
+  await run('sombrero')
+  await run('gafas')
+  await run('pajarita')
+  expect(mem['accesorios']).toEqual(['sombrero', 'gafas', 'pajarita'])
+  await fire()
+  await grab('dressed')
+  await run('nada')
+  expect(mem['accesorios']).toEqual([])
+
+  // Café, música y pila baja.
+  await $.prompt.submit({ text: 'tómate un café' } as never)
+  await grab('coffee')
+  await $.prompt.submit({ text: 'pon música' } as never)
+  await fire()
+  await grab('music')
+  now += 5 * 3_600_000
+  await grab('lowbattery')
+
   for (const [name, out] of Object.entries(seen)) console.log(`@@${name}@@${out}`)
   expect(Object.keys(seen).length).toBeGreaterThan(30)
+})
+
+test('lunes, viernes y DJ de noche', async ($, on) => {
+  let now = new Date(2026, 10, 30, 9, 0).getTime() // lunes por la mañana
+  let pending: (() => void)[] = []
+  const fire = async () => {
+    const due = pending
+    pending = []
+    due.forEach(f => f())
+    await new Promise(r => setTimeout(r, 30))
+  }
+  on('clock.now', () => ({ value: now }))
+  on('clock.after', () => new Promise(res => pending.push(() => res({ value: {} } as never))))
+  on('command.register', () => ({ value: { command: 'mascota' } }))
+  on('ui.close', () => ({ value: undefined }) as never)
+  on('audio.play', () => ({ value: undefined }) as never)
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const svgNow = async () => {
+    const ui = await $.ui.mount(BAND)
+    const s = ((await ui.find({ type: 'Svg' }))?.props as { source?: string }).source ?? ''
+    const t = (await ui.find({ type: 'Text' }))?.text ?? ''
+    await ui.unmount()
+    return { s, t }
+  }
+  const monday = await svgNow()
+  expect(monday.s).toContain('class="yawn"')
+  console.log(`@@monday@@${JSON.stringify({ label: monday.t, svg: monday.s })}`)
+
+  now = new Date(2026, 11, 4, 17, 0).getTime() // viernes por la tarde
+  const friday = await svgNow()
+  expect(friday.s).toContain('points="82,56')
+  console.log(`@@friday@@${JSON.stringify({ label: friday.t, svg: friday.s })}`)
+
+  now = new Date(2026, 11, 4, 23, 30).getTime() // de noche: tarde o temprano pincha
+  let dj = ''
+  for (let i = 0; i < 40 && !dj; i++) {
+    await $.prompt.submit({ text: 'hola' } as never) // la despierta
+    await fire() // termina el saludo y se pone a esperar
+    await fire() // a los 35 s se entretiene con algo
+    const { s, t } = await svgNow()
+    if (t.includes('DJ')) dj = JSON.stringify({ label: t, svg: s })
+  }
+  expect(dj).not.toBe('')
+  console.log(`@@dj@@${dj}`)
 })
 
 test('el color elegido tiñe la mascota', { options: { color: 'cian' } }, async ($, on) => {

@@ -1,6 +1,6 @@
 {
   "name": "mascota",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Mascota animada encima de la caja de escritura, que reacciona a lo que hace Claude",
   "types": "./types/index.d.ts",
   "userConfig": {

@@ -7,11 +7,17 @@ export type Mood =
   | 'papers' | 'confused' | 'plan' | 'hourglass' | 'please'
   | 'sorry' | 'laugh' | 'hello' | 'bedtime' | 'bored'
   | 'travel' | 'back' | 'pose'
+  | 'vault' | 'rocket' | 'sweep' | 'heavy' | 'cinema'
+  | 'eat' | 'pet' | 'coffee'
 
 export type MascotState = { mood: Mood; tool: string; seq: number }
 
-/** `lazy`: modo vago activo; `ctx`: % de contexto usado en el último turno. */
-export type Flags = { lazy: boolean; ctx: number }
+/**
+ * `lazy`: modo vago; `ctx`: % de contexto del último turno; `music`: con cascos;
+ * `acc`: accesorios puestos; `energyAt`: cuándo se recargó por última vez.
+ */
+export type Flags = { lazy: boolean; ctx: number; music: boolean; acc: Accessory[]; energyAt: number }
+export type Accessory = 'sombrero' | 'gafas' | 'pajarita'
 
 /** Lo que lleva hecho la sesión, para la foto del día. */
 export type Stats = {
@@ -36,6 +42,7 @@ declare module 'claude-code' {
       flags: Shaped<Flags>
       stats: Shaped<Stats>
       game: Shaped<Game>
+      achievements: Shaped<string[]>
     }
   }
 }
