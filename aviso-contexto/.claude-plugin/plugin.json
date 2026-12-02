@@ -1,0 +1,1 @@
+{ "name": "aviso-contexto", "version": "0.1.0", "description": "Avisa cuando el contexto pasa del 45 % (y cada +10 %) para que decidas si escribir /compact." }

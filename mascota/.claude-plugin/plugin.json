@@ -1,0 +1,1 @@
+{ "name": "mascota", "version": "0.1.0", "description": "Panel con la mascota naranja animada según lo que hace Claude", "types": "./types/index.d.ts" }

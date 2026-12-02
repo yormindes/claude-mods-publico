@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command", "timeout": 10, "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/avisar_compactar.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/avisar_compactar.py\" 2>/dev/null || true" }] }],
+    "PostCompact": [{ "hooks": [{ "type": "command", "timeout": 10, "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/avisar_compactar.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/avisar_compactar.py\" 2>/dev/null || true" }] }]
+  }
+}

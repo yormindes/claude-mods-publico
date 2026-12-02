@@ -1,0 +1,34 @@
+# claude-mods-publico
+
+Mods y skills para Claude Code.
+
+| Mod | Qué hace |
+| --- | --- |
+| [`mascota`](mascota/README.md) | Mascota naranja animada encima de la caja de escritura: martillea, escribe, lanza un hacha al Enter, baila y duerme según lo que hace Claude. |
+| [`aviso-contexto`](aviso-contexto/README.md) | Avisa al 45 % de contexto (y cada +10 %) para que decidas si escribir `/compact`. |
+
+## Instalar
+
+En el prompt de una sesión de terminal:
+
+```
+/plugin install mascota --marketplace yormindes/claude-mods-publico
+/plugin install aviso-contexto --marketplace yormindes/claude-mods-publico
+```
+
+Responde `y` a `Add marketplace?` y elige el ámbito de usuario para tenerlos en todas tus sesiones.
+
+Desde una shell:
+
+```
+claude plugin install mascota --marketplace yormindes/claude-mods-publico
+claude plugin install aviso-contexto --marketplace yormindes/claude-mods-publico
+```
+
+En la app de escritorio: pulsa + junto al cuadro del prompt, luego Plugins, Add marketplace con
+`yormindes/claude-mods-publico`, y Add plugin.
+
+## Skills
+
+En [`skills/`](skills/). Se suben a la app de Claude: Customize > Skills > "+" > "Upload a skill"
+con el ZIP de la carpeta.

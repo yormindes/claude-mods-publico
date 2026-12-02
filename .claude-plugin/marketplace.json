@@ -1,0 +1,17 @@
+{
+  "name": "claude-mods-publico",
+  "owner": { "name": "yormindes" },
+  "description": "Mods públicos para Claude Code: mascota animada y aviso de contexto.",
+  "plugins": [
+    {
+      "name": "mascota",
+      "source": "./mascota",
+      "description": "Mascota naranja animada encima de la caja de escritura: martillea, escribe, lanza hachas, baila y duerme según lo que hace Claude."
+    },
+    {
+      "name": "aviso-contexto",
+      "source": "./aviso-contexto",
+      "description": "Avisa al 45 % de contexto (y cada +10 %) para que decidas si compactar."
+    }
+  ]
+}
