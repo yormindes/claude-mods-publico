@@ -4,7 +4,7 @@ Mods y skills para Claude Code.
 
 | Mod | Qué hace |
 | --- | --- |
-| [`mascota`](mascota/README.md) | Mascota naranja animada encima de la caja de escritura: martillea, escribe, lanza un hacha al Enter, baila y duerme según lo que hace Claude. |
+| [`mascota`](mascota/README.md) | Mascota naranja animada encima de la caja de escritura: martillea, escribe, lanza hachas, pinta, hace tests, baila, se hincha con el contexto y duerme según lo que hace Claude. |
 | [`aviso-contexto`](aviso-contexto/README.md) | Avisa al 45 % de contexto (y cada +10 %) para que decidas si escribir `/compact`. |
 
 ## Instalar
