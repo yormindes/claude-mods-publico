@@ -27,7 +27,8 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 | Habla con otra sesión | 👯 Salen mini mascotas |
 | Borra archivos (`rm`, `del`, `Remove-Item`, `git reset --hard`…) | 😱 Se asusta y suda |
 | La app te pide permiso | 🙏 Cartel de "¿puedo?" con ojos de cachorrito |
-| Pensando | 💭 Bocadillo con puntos |
+| Pensando | 💭 Bocadillo con puntos; cuanto más esfuerzo de razonamiento, más grande y con más humo |
+| Una respuesta gasta muchos tokens | 💸 Se echa las manos a la cabeza y vuelan billetes |
 | Pensando tras un mensaje con "error", "bug", "no funciona"… | 🕵️ Gorro de detective persiguiendo un bicho |
 | Falla una herramienta | 😵 Ojos en X y estrellitas |
 | Falla la misma herramienta dos veces seguidas | 🤔 Se rasca la cabeza con un "¿?" |
@@ -43,6 +44,8 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 | Te enfadas (mayúsculas, "mal", "otra vez"…) | 🥺 Se encoge y pide perdón |
 | Saludas ("hola", "buenos días") | 👋 Te saluda con las dos manos |
 | Te despides ("adiós", "buenas noches") | 🌙 Gorro de dormir, apaga la lámpara y se duerme |
+| Le escribes estando dormida | 😳 Se despierta de un salto, despeinada y con legañas |
+| Escribes 3 o más emojis | 🤩 Te devuelve el primero, gigante |
 | Le hablas de café | ☕ Se toma uno y recarga la pila |
 | "pon música" / "quita la música" | 🎧 Se pone (o quita) los cascos |
 | El turno pasa de un minuto | 😤 Cinta en la cabeza y sudor |
@@ -57,16 +60,22 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 
 - `/mascota juega`: piedra, papel o tijera con botones encima de la caja de escritura, con marcador.
 - `/mascota foto`: la foto del día, con la mascota posando y las cifras de la sesión (tiempo, respuestas, herramientas, comandos, archivos tocados y tests). Si la sesión pasa de una hora y 30 herramientas, te lo recuerda una vez.
+- `/mascota dados`: tira dos dados.
+- `/mascota moneda`: cara o cruz.
+- `/mascota adivina`: piensa un número del 1 al 10; adivínalo en 3 intentos con `/mascota adivina 7`.
 - `/mascota galleta`: se come una galleta a mordiscos.
 - `/mascota mimar`: mimos; recarga su pila.
-- `/mascota sombrero`, `gafas` o `pajarita`: se lo pone o se lo quita. `/mascota nada` le quita todo. Lo recuerda entre sesiones.
+- `/mascota sombrero` o `pajarita`: se lo pone o se lo quita. `/mascota nada` le quita todo. Lo recuerda entre sesiones.
 - `/mascota logros`: abre su panel con los logros.
 - `/mascota`: abre su panel lateral con las cifras de la sesión y los logros.
 
 ## Detalles
 
+- 🔥 Racha: cuenta los días seguidos que la usas y lo lleva en una llamita.
+- 🪴 Planta: una maceta a su lado que crece un poco cada día de uso (a los 10 días, flor) y se mustia si pasas una semana sin venir.
 - 🔋 Pila: tras 4 horas seguidas de uso se le ve la pila baja. Un café o `/mascota mimar` la recargan.
 - 🏅 Logros para siempre: 100 comandos, 1000 herramientas, 50 archivos editados, 10 tests en verde seguidos, 10 bugs cazados y una semana juntos.
+- 🎉 Amigos: con cada logro, en tu cumpleaños o si aciertas su número, vienen mascotas de colores a celebrarlo.
 - 💬 A veces habla: "¡otro bug cazado!" (cuando un test vuelve a verde), "esto huele a refactor" (5 archivos en un turno), "¡uf, lo logramos!" (turnos de más de 2 minutos)…
 - 🏆 Tras 10 herramientas seguidas sin fallar lleva una medalla.
 - 🖱️ Ratón encima: se sonroja y le sale un corazón. Clic: da un saltito.

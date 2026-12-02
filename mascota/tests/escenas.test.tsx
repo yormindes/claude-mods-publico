@@ -95,7 +95,12 @@ test('cada escena dibuja un SVG', async ($, on) => {
   on('classic.PermissionRequest', () => ({}) as never)
   on('ui.toast', () => ({ value: undefined }) as never)
   // $.store en memoria; los contadores casi en 100 comandos para ver un logro.
-  const mem: Record<string, unknown> = { contadores: { commands: 99, firstSeen: now - 8 * 86_400_000 } }
+  // Ayer fue el 4.º día seguido y la planta iba por 9: hoy, racha de 5 y planta con flor.
+  const mem: Record<string, unknown> = {
+    contadores: { commands: 99, firstSeen: now - 8 * 86_400_000 },
+    diario: { last: '2026-12-01', streak: 4, plant: 9, wilted: false },
+    accesorios: ['gafas', 'sombrero'],
+  }
   on('store.get', (_, e) => ({ value: mem[(e as { key: string }).key] }) as never)
   on('store.set', (_, e) => {
     const { key, value } = e as { key: string; value: unknown }
@@ -218,10 +223,9 @@ test('cada escena dibuja un SVG', async ($, on) => {
   await grab('eat')
   await run('mimar')
   await grab('pet')
-  await run('sombrero')
-  await run('gafas')
+  // Las gafas guardadas de antes desaparecen; el sombrero sigue puesto.
   await run('pajarita')
-  expect(mem['accesorios']).toEqual(['sombrero', 'gafas', 'pajarita'])
+  expect(mem['accesorios']).toEqual(['sombrero', 'pajarita'])
   await fire()
   await grab('dressed')
   await run('nada')
@@ -235,6 +239,49 @@ test('cada escena dibuja un SVG', async ($, on) => {
   await grab('music')
   now += 5 * 3_600_000
   await grab('lowbattery')
+
+  // Racha y planta.
+  expect(mem['diario']).toMatchObject({ last: '2026-12-02', streak: 5, plant: 10 })
+
+  // Minijuegos.
+  const out = async (args: string) => ((await run(args)) as { text?: string } | undefined)?.text ?? ''
+  expect(await out('dados')).toMatch(/🎲 \d \+ \d = \d+/)
+  await grab('dice')
+  expect(await out('moneda')).toMatch(/Cara|Cruz/)
+  await grab('coin')
+  expect(await out('adivina')).toMatch(/del 1 al 10/)
+  await grab('guess')
+  let answer = ''
+  for (let n = 1; n <= 3; n++) answer = await out(`adivina ${n}`)
+  expect(answer).toMatch(/adivinado|Era el|Te quedan/)
+
+  // Emojis, despertar y un turno caro.
+  await $.prompt.submit({ text: '🔥🔥🔥 genial' } as never)
+  await grab('emoji')
+  await fire()
+  now += 10 * 60_000
+  await fire()
+  await fire()
+  await fire()
+  await $.prompt.submit({ text: 'oye' } as never)
+  await grab('wakeup')
+  await $.turn.start(T)
+  await $.turn.complete({
+    answer: '',
+    durationMs: 1,
+    isAborted: false,
+    reason: 'answer',
+    turnId: 't1',
+    usage: { input_tokens: 90_000, output_tokens: 12_000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, model: 'x' },
+  } as never)
+  await grab('money')
+
+  // Un logro nuevo trae a los amigos: 1000 herramientas.
+  mem['contadores'] = { ...(mem['contadores'] as object), tools: 999 }
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  current = undefined
+  await $.tool.call({ tool: 'Grep', pattern: 'x' } as never)
+  await grab('friends')
 
   for (const [name, out] of Object.entries(seen)) console.log(`@@${name}@@${out}`)
   expect(Object.keys(seen).length).toBeGreaterThan(30)
@@ -255,8 +302,17 @@ test('lunes, viernes y DJ de noche', async ($, on) => {
   on('ui.close', () => ({ value: undefined }) as never)
   on('audio.play', () => ({ value: undefined }) as never)
   on('prompt.submit', (_, e) => ({ text: e.text }))
+  // Diez días sin venir: la planta se ha mustiado.
+  const mem: Record<string, unknown> = { diario: { last: '2026-11-20', streak: 9, plant: 6, wilted: false } }
+  on('store.get', (_, e) => ({ value: mem[(e as { key: string }).key] }) as never)
+  on('store.set', (_, e) => {
+    const { key, value } = e as { key: string; value: unknown }
+    mem[key] = value
+    return { value: undefined } as never
+  })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  expect(mem['diario']).toMatchObject({ streak: 1, wilted: true })
   const svgNow = async () => {
     const ui = await $.ui.mount(BAND)
     const s = ((await ui.find({ type: 'Svg' }))?.props as { source?: string }).source ?? ''

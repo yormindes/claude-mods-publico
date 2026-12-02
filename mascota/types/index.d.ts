@@ -9,6 +9,7 @@ export type Mood =
   | 'travel' | 'back' | 'pose'
   | 'vault' | 'rocket' | 'sweep' | 'heavy' | 'cinema'
   | 'eat' | 'pet' | 'coffee'
+  | 'emoji' | 'dice' | 'coin' | 'guess' | 'wakeup' | 'money' | 'friends'
 
 export type MascotState = { mood: Mood; tool: string; seq: number }
 
@@ -17,7 +18,7 @@ export type MascotState = { mood: Mood; tool: string; seq: number }
  * `acc`: accesorios puestos; `energyAt`: cuándo se recargó por última vez.
  */
 export type Flags = { lazy: boolean; ctx: number; music: boolean; acc: Accessory[]; energyAt: number }
-export type Accessory = 'sombrero' | 'gafas' | 'pajarita'
+export type Accessory = 'sombrero' | 'pajarita'
 
 /** Lo que lleva hecho la sesión, para la foto del día. */
 export type Stats = {
