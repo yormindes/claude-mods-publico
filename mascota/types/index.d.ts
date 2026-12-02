@@ -4,6 +4,8 @@ export type Mood =
   | 'dance' | 'scared' | 'write' | 'axe'
   | 'test' | 'testok' | 'testfail' | 'git' | 'paint'
   | 'detective' | 'install' | 'oops' | 'deflate' | 'hammock'
+  | 'papers' | 'confused' | 'plan' | 'hourglass' | 'please'
+  | 'sorry' | 'laugh' | 'hello' | 'bedtime' | 'bored'
 
 export type MascotState = { mood: Mood; tool: string; seq: number }
 

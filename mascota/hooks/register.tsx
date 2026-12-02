@@ -15,7 +15,7 @@ const moodAtom = atom(
 
 // ---------- qué animación toca a cada herramienta ----------
 
-const QUIET = /^(mcp__ccd_turn__|mcp__ccd_session__mark_chapter|TodoWrite|ReadNotifications)/
+const QUIET = /^(mcp__ccd_session__mark_chapter|ReadNotifications)/
 
 const TEST_CMD =
   /\b(pytest|jest|vitest|mocha|phpunit|rspec|unittest|(npm|pnpm|yarn|bun)\s+(run\s+)?test|cargo\s+test|go\s+test|dotnet\s+test|plugin\s+test)\b/i
@@ -40,6 +40,7 @@ function moodForCall(e: { tool: string }): Mood {
     if (GIT_CMD.test(cmd)) return 'git'
     if (INSTALL_CMD.test(cmd)) return 'install'
   }
+  if (PLAN_TOOL.test(tool)) return 'plan'
   const file = 'file_path' in e && typeof e.file_path === 'string' ? e.file_path : ''
   if (DESIGN_TOOL.test(tool) || (file && DESIGN_FILE.test(file))) return 'paint'
   return moodForTool(tool)
@@ -79,7 +80,31 @@ const LABEL: Record<Mood, string> = {
   oops: '¡Uy! Frenazo',
   deflate: 'pfff… contexto compactado',
   hammock: 'Modo vago 🏖️',
+  papers: 'Enterrado en papeles',
+  confused: '¿Otra vez? Mmm…',
+  plan: 'Haciendo la lista',
+  hourglass: 'Esperando al comando',
+  please: '¿Puedo? Te toca aprobar',
+  sorry: 'Perdón…',
+  laugh: '¡JAJAJA!',
+  hello: '¡Hola!',
+  bedtime: '¡Buenas noches!',
+  bored: 'Matando el rato',
 }
+
+const BORED: Record<string, string> = { yoyo: 'Jugando al yoyó', gum: 'Haciendo pompas de chicle', book: 'Leyendo un libro' }
+
+// Lo que dices cambia su cara (de más a menos prioridad).
+const LAUGH = /(j[aeiou]){2,}|\bxd+\b|\blol\b|😂|🤣/i
+const ANGRY = /\b(mal|otra vez|fatal|joder|mierda|wtf|qu[eé] haces|no es eso|as[ií] no|para ya)\b/i
+const HELLO = /^\s*(hola|holi|buenas|buenos d[ií]as|buenas tardes|hey|hello|hi)\b/i
+const BYE = /\b(adi[oó]s|buenas noches|hasta luego|hasta ma[nñ]ana|chao|bye|me voy a dormir)\b/i
+const isShouting = (t: string) => {
+  const letters = t.replace(/[^a-zA-ZÁÉÍÓÚÑáéíóúñ]/g, '')
+  return letters.length >= 8 && letters.replace(/[^A-ZÁÉÍÓÚÑ]/g, '').length / letters.length > 0.7
+}
+const PROMPT_MOODS = new Set<Mood>(['dance', 'laugh', 'sorry', 'hello'])
+const PLAN_TOOL = /^(TodoWrite|mcp__ccd_turn__update_plan|mcp__ccd_turn__wrap_up)$/
 
 const THANKS = /\b(gracias|thanks?|thx|grax|merci)\b/i
 const DELETE_CMD =
@@ -217,6 +242,41 @@ svg:active .root{transform:translateY(-14px)}
 @keyframes deflate{0%{transform:scale(1.25)}60%,100%{transform:scale(1)}}
 @keyframes swing2{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @keyframes heart{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-18px);opacity:0}}
+.walk{animation:walk 26s ease-in-out infinite;transform-origin:100px 0}
+.walk .legA{animation:step .36s infinite}.walk .legB{animation:step .36s .18s infinite}
+.scratch{animation:scratch .25s infinite}
+.qm{animation:hop 1s ease-in-out infinite;font:bold 18px sans-serif;fill:#5b9bd5}
+.tick{animation:pop 3s infinite;opacity:0;transform-box:fill-box;transform-origin:center}
+.k2{animation-delay:.8s}.k3{animation-delay:1.6s}
+.sand{animation:sand 2s linear infinite;transform-box:fill-box;transform-origin:center bottom}
+.flip{animation:flip 4s ease-in-out infinite;transform-origin:172px 84px}
+.tilt{animation:tilt 2s ease-in-out infinite;transform-origin:100px 116px}
+.sign{animation:bob 1s ease-in-out infinite}
+.shrink{animation:shrink 2s ease-in-out infinite;transform-origin:100px 116px}
+.roll{animation:roll 1.2s linear infinite;transform-origin:100px 83px}
+.ja{animation:dot .4s steps(1) infinite;font:bold 14px sans-serif;fill:#e86a92}
+.wave2{animation:wave2 1s ease-in-out infinite;transform-origin:53px 80px}
+.lamp{animation:lampoff 4s forwards}
+.closing{animation:closing 4s forwards;transform-origin:100px 68px}
+.yoyo{animation:yoyo 1.4s ease-in-out infinite}
+.gum{animation:gum 2.6s ease-in infinite;transform-box:fill-box;transform-origin:center}
+.page{animation:page 2.4s ease-in-out infinite;transform-origin:100px 96px}
+.paper{animation:boxfall 1.6s ease-in infinite}
+@keyframes walk{0%{transform:translateX(0) scaleX(1)}38%{transform:translateX(420px) scaleX(1)}46%{transform:translateX(420px) scaleX(-1)}88%{transform:translateX(0) scaleX(-1)}96%,100%{transform:translateX(0) scaleX(1)}}
+@keyframes step{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes scratch{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,-3px)}}
+@keyframes pop{0%,15%{opacity:0;transform:scale(.2)}25%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes sand{0%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+@keyframes flip{0%,80%{transform:rotate(0)}95%,100%{transform:rotate(180deg)}}
+@keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes shrink{0%,100%{transform:scale(.82)}50%{transform:scale(.78)}}
+@keyframes roll{0%{transform:translateX(-30px) rotate(0)}50%{transform:translateX(30px) rotate(180deg)}100%{transform:translateX(-30px) rotate(360deg)}}
+@keyframes wave2{0%,100%{transform:rotate(0)}50%{transform:rotate(35deg)}}
+@keyframes lampoff{0%,55%{opacity:1}70%,100%{opacity:0}}
+@keyframes closing{0%,40%{transform:scaleY(1)}75%,100%{transform:scaleY(.12)}}
+@keyframes yoyo{0%,100%{transform:translateY(0)}50%{transform:translateY(34px)}}
+@keyframes gum{0%{transform:scale(.1);opacity:1}85%{transform:scale(1.3);opacity:1}88%,100%{transform:scale(1.5);opacity:0}}
+@keyframes page{0%,40%{transform:scaleX(1)}50%{transform:scaleX(-1)}90%,100%{transform:scaleX(-1)}}
 `
 
 const EYES = {
@@ -225,25 +285,42 @@ const EYES = {
   happy: `<polyline points="76,72 82,63 88,72" stroke="${DK}" stroke-width="4" fill="none"/><polyline points="112,72 118,63 124,72" stroke="${DK}" stroke-width="4" fill="none"/>`,
   cross: `<g stroke="${DK}" stroke-width="3"><line x1="76" y1="62" x2="88" y2="74"/><line x1="88" y1="62" x2="76" y2="74"/><line x1="112" y1="62" x2="124" y2="74"/><line x1="124" y1="62" x2="112" y2="74"/></g>`,
   wide: `<rect x="74" y="56" width="16" height="22" fill="#fff"/><rect x="78" y="62" width="8" height="10" fill="${DK}"/><rect x="110" y="56" width="16" height="22" fill="#fff"/><rect x="114" y="62" width="8" height="10" fill="${DK}"/>`,
+  puppy: `<rect x="74" y="58" width="14" height="18" fill="${DK}"/><rect x="76" y="60" width="5" height="5" fill="#fff"/><rect x="112" y="58" width="14" height="18" fill="${DK}"/><rect x="114" y="60" width="5" height="5" fill="#fff"/>`,
 }
 // Gafas de sol de noche: sustituyen a los ojos abiertos.
 const GLASSES =
   `<rect x="70" y="59" width="24" height="14" fill="#111"/><rect x="106" y="59" width="24" height="14" fill="#111"/>` +
   `<rect x="94" y="62" width="12" height="3" fill="#111"/><rect x="60" y="61" width="10" height="3" fill="#111"/><rect x="130" y="61" width="10" height="3" fill="#111"/>` +
   `<rect x="73" y="61" width="7" height="3" fill="#fff" opacity=".55"/><rect x="109" y="61" width="7" height="3" fill="#fff" opacity=".55"/>`
-const NO_GLASSES = new Set([EYES.closed, EYES.cross, EYES.wide])
+const NO_GLASSES = new Set([EYES.closed, EYES.cross, EYES.wide, EYES.puppy])
 let night = false
 const look = (dx: number, dy = 0, cls = '') =>
   `<g transform="translate(${dx},${dy})"><g class="${cls}">${EYES.open}</g></g>`
 
-const LEGS = [66, 82, 110, 126]
-  .map(x => `<rect x="${x}" y="100" width="8" height="16" fill="${OR}"/>`)
-  .join('')
+const leg = (x: number) => `<rect x="${x}" y="100" width="8" height="16" fill="${OR}"/>`
+// Dos pares de patas, para que al pasear se alternen.
+const LEGS = `<g class="legA">${leg(66) + leg(110)}</g><g class="legB">${leg(82) + leg(126)}</g>`
 
 type Parts = { eyes?: string; armL?: string; armR?: string; armsUp?: boolean; hat?: boolean }
 
 // Lo que se pone encima según el momento; lo fija cada dibujo antes de llamar a scene().
-const wear = { occasion: undefined as Occasion, tired: false, coffee: false, asleep: false }
+const wear = {
+  occasion: undefined as Occasion,
+  tired: false,
+  coffee: false,
+  asleep: false,
+  medal: false,
+  nightcap: false,
+  pile: 0,
+  bored: 'yoyo',
+}
+
+const MEDAL =
+  `<polygon points="94,84 100,96 106,84" fill="#5b9bd5"/><circle cx="100" cy="98" r="6" fill="#FFC83D" stroke="#c99a1a"/>` +
+  `<rect x="98" y="96" width="4" height="4" fill="#fff" opacity=".6"/>`
+const NIGHTCAP =
+  `<polygon points="62,52 138,52 150,30 124,22" fill="#4a5bd5"/><rect x="60" y="46" width="80" height="8" fill="#fff"/>` +
+  `<circle cx="152" cy="30" r="6" fill="#fff"/>`
 
 const HATS: Record<Exclude<Occasion, undefined>, string> = {
   xmas:
@@ -274,8 +351,9 @@ function creature({ eyes = EYES.open, armL = '', armR = '', armsUp = false, hat 
     (night && !NO_GLASSES.has(eyes) ? GLASSES : eyes) +
     BLUSH +
     (wear.tired ? HEADBAND : '') +
-    (hat && wear.occasion ? HATS[wear.occasion] : '') +
-    (wear.coffee && !armsUp ? COFFEE : '')
+    (hat && wear.nightcap ? NIGHTCAP : hat && wear.occasion ? HATS[wear.occasion] : "") +
+    (wear.coffee && !armsUp ? COFFEE : '') +
+    (wear.medal ? MEDAL : '')
   )
 }
 
@@ -462,6 +540,107 @@ function scene(mood: Mood): string {
           ? `<text x="140" y="40" class="z">z</text><text x="146" y="34" class="z z2">Z</text><text x="152" y="28" class="z z3">z</text>`
           : '')
       )
+    case 'papers': {
+      // Cuantos más archivos seguidos, más alta la montaña.
+      const rows = Math.min(Math.max((wear.pile - 4) * 2, 2), 7)
+      let pile = ''
+      for (let i = 0; i < rows; i++) {
+        const y = 112 - i * 9
+        pile +=
+          `<rect x="${48 + (i % 2) * 6}" y="${y}" width="${104 - (i % 2) * 6}" height="8" fill="#fafafa" stroke="#c8c8c8"/>` +
+          `<rect x="${58 + (i % 2) * 6}" y="${y + 3}" width="40" height="2" fill="#b9c2cc"/>`
+      }
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(0, -4) })}</g>` +
+        pile +
+        `<g class="paper"><rect x="150" y="${104 - rows * 9}" width="30" height="8" fill="#fafafa" stroke="#c8c8c8"/></g>`
+      )
+    }
+    case 'confused':
+      return (
+        SHADOW +
+        `<text x="150" y="40" class="qm">¿?</text>` +
+        `<g class="bob">${creature({ eyes: look(0, -3) })}` +
+        `<g class="scratch"><rect x="134" y="38" width="14" height="14" fill="${OR}"/></g></g>`
+      )
+    case 'plan': {
+      const row = (y: number, k: string) =>
+        `<rect x="158" y="${y}" width="9" height="9" fill="#fff" stroke="#888"/>` +
+        `<text x="157" y="${y + 9}" font-size="12" font-weight="bold" fill="#3a9d4a" class="tick ${k}">✓</text>` +
+        `<rect x="171" y="${y + 3}" width="20" height="3" fill="#9aa5b1"/>`
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(4, 3) })}</g>` +
+        `<rect x="150" y="48" width="48" height="66" fill="#a8743f"/><rect x="154" y="54" width="40" height="56" fill="#fafafa"/>` +
+        `<rect x="164" y="44" width="20" height="8" fill="#9aa0a6"/>` +
+        row(60, '') + row(76, 'k2') + row(92, 'k3')
+      )
+    }
+    case 'hourglass':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(4, 0), armR: 'tapR' })}</g>` +
+        `<g class="flip"><rect x="158" y="56" width="28" height="4" fill="#8B5A2B"/><rect x="158" y="108" width="28" height="4" fill="#8B5A2B"/>` +
+        `<polygon points="161,60 183,60 172,84" fill="#dff1fb" stroke="#8890aa"/><polygon points="161,108 183,108 172,84" fill="#dff1fb" stroke="#8890aa"/>` +
+        `<polygon points="165,62 179,62 172,78" fill="#e8c36a" class="sand"/><polygon points="164,108 180,108 172,98" fill="#e8c36a"/>` +
+        `<rect x="171" y="84" width="2" height="16" fill="#e8c36a" class="cursor"/></g>`
+      )
+    case 'please':
+      return (
+        SHADOW +
+        `<g class="tilt">${creature({ eyes: EYES.puppy, armsUp: true })}</g>` +
+        `<g class="sign"><rect x="148" y="20" width="4" height="40" fill="#8B5A2B"/><rect x="122" y="6" width="58" height="22" fill="#fff" stroke="#8B5A2B" stroke-width="2"/>` +
+        `<text x="151" y="21" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="11" fill="#333">¿puedo?</text></g>`
+      )
+    case 'sorry':
+      return (
+        SHADOW +
+        `<g class="shrink">${creature({ eyes: EYES.puppy })}<g class="sweat"><rect x="140" y="56" width="5" height="8" fill="#7cc4f0"/></g></g>` +
+        `<text x="150" y="44" font-family="sans-serif" font-size="11" fill="#8a8fa0">perdón…</text>`
+      )
+    case 'laugh':
+      return (
+        `<text x="20" y="40" class="ja">JA</text><text x="160" y="34" class="ja z2">JA</text><text x="150" y="60" class="ja z3">JA</text>` +
+        `<g class="roll">${creature({ eyes: EYES.happy, hat: false })}</g>`
+      )
+    case 'hello':
+      return (
+        SHADOW +
+        `<ellipse cx="172" cy="30" rx="26" ry="13" fill="#fff" stroke="#bbb"/><polygon points="156,38 150,48 164,40" fill="#fff" stroke="#bbb"/>` +
+        `<text x="172" y="35" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="12" fill="#333">¡Hola!</text>` +
+        `<g class="bob">${creature({ eyes: EYES.happy, armsUp: true, armL: 'wave2', armR: 'wave' })}</g>`
+      )
+    case 'bedtime':
+      return (
+        SHADOW +
+        `<rect x="174" y="58" width="4" height="58" fill="#6b6b6b"/><rect x="164" y="112" width="24" height="5" fill="#6b6b6b"/>` +
+        `<polygon points="162,40 190,40 184,58 168,58" fill="#f2d98d"/>` +
+        `<g class="lamp"><circle cx="176" cy="62" r="18" fill="#ffe9a8" opacity=".5"/><circle cx="176" cy="60" r="5" fill="#fff6c8"/></g>` +
+        `<g class="bob">${creature({ eyes: `<g class="closing">${EYES.open}</g>` })}</g>`
+      )
+    case 'bored': {
+      if (wear.bored === 'gum')
+        return (
+          SHADOW +
+          `<g class="bob">${creature({ eyes: look(0, -2) })}</g>` +
+          `<circle cx="100" cy="92" r="10" fill="#ff8fc6" stroke="#e86a92" class="gum"/>`
+        )
+      if (wear.bored === 'book')
+        return (
+          SHADOW +
+          `<g class="bob">${creature({ eyes: look(0, 5) })}</g>` +
+          `<rect x="72" y="84" width="56" height="28" fill="#4a7a9b"/><rect x="76" y="86" width="23" height="24" fill="#fafafa"/><rect x="101" y="86" width="23" height="24" fill="#fafafa"/>` +
+          `<g class="page"><rect x="101" y="86" width="23" height="24" fill="#f0f0f0" stroke="#ccc"/></g>` +
+          `<rect x="80" y="92" width="15" height="2" fill="#bbb"/><rect x="80" y="98" width="15" height="2" fill="#bbb"/>`
+        )
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(4, 4) })}</g>` +
+        `<g class="yoyo"><line x1="150" y1="74" x2="150" y2="80" stroke="#555"/><circle cx="150" cy="84" r="6" fill="#e5484d"/><circle cx="150" cy="84" r="2" fill="#fff"/></g>` +
+        `<line x1="150" y1="72" x2="150" y2="78" stroke="#555"/>`
+      )
+    }
     case 'dance':
       return (
         SHADOW +
@@ -487,12 +666,20 @@ const HEART = `<g class="heart"><path d="M170,30 l5,-5 a3,3 0 0 1 5,5 l-10,10 l-
 // El contexto lleno la hincha: del 60 % (tamaño normal) al 100 % (+25 %).
 const inflateOf = (ctx: number) => (ctx >= 60 ? 1 + (Math.min(ctx, 100) - 60) / 160 : 1)
 
-const svg = (mood: Mood, ctx: number) => {
+
+/**
+ * El dibujo entero. `wide`: la franja sobre la caja de escritura, tres veces más
+ * ancha, por la que pasea mientras espera; si no, el cuadro del panel.
+ */
+const svg = (mood: Mood, ctx: number, wide: boolean) => {
   const s = inflateOf(ctx)
+  const w = wide ? 630 : 210
+  const walking = wide && mood === 'wait'
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 140" width="210" height="140"><style>${CSS}</style>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 140" width="${w}" height="140"><style>${CSS}</style>` +
     (wear.occasion === 'halloween' ? PUMPKIN : '') +
-    `<g class="root"><g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}</g></g>` +
+    `<g class="root"><g class="${walking ? 'walk' : ''}">` +
+    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}</g></g></g>` +
     HEART +
     `</svg>`
   )
@@ -505,6 +692,9 @@ const ASCII: Record<Mood, string> = {
   write: '( o_o )_/ ~~~', axe: '( o_o )--> [ENTER]', test: '( o_o ) |_|', testok: '\\( ^_^ )/ ✓',
   testfail: '( x_x ) ✗', git: '( o_o ) [git]↑', paint: '( o_o )~ [art]', detective: '( ¬_¬ )-o  ж',
   install: '( o_o ) [][]', oops: '( O_o ) ¡uy!', deflate: '( -_- ) pfff', hammock: '~( -_- )~',
+  papers: '[=]( o_o )[=]', confused: '( ・_・)ゞ ¿?', plan: '( o_o ) [✓✓ ]', hourglass: '( -_- ) ⌛',
+  please: '( ◕_◕ ) ¿puedo?', sorry: '( ._. ) perdón', laugh: '( ^▽^ ) JAJA', hello: '\\( ^_^ )/ ¡hola!',
+  bedtime: '( -_- ) 💡', bored: '( o_o ) ~',
 }
 
 // ---------- estado ----------
@@ -517,11 +707,20 @@ const flagsAtom = atom(
   { shape: 'flags-1' },
 )
 
-// Turno en curso (la variable se pierde al recargar el mod, lo cual es inofensivo).
-const turn = { working: false, debug: false, startedAt: 0 }
+// Lo que dura un turno o una racha (se pierde al recargar el mod, lo cual es inofensivo).
+const turn = {
+  working: false,
+  debug: false,
+  goodbye: false,
+  startedAt: 0,
+  readRun: 0, // lecturas o búsquedas seguidas
+  streak: 0, // herramientas seguidas sin fallar
+  lastFail: '', // herramienta que falló la última vez
+}
 
 async function setMood($: StateDollar, mood: Mood, tool = ''): Promise<number> {
   const shown: Mood = mood === 'think' && turn.debug ? 'detective' : mood
+  if (shown !== 'sleep') wear.nightcap = false
   let seq = 0
   await update($, moodAtom, cur => {
     seq = cur.seq + 1
@@ -532,16 +731,40 @@ async function setMood($: StateDollar, mood: Mood, tool = ''): Promise<number> {
 
 const isCurrent = async ($: StateDollar, seq: number) => (await read($, moodAtom)).seq === seq
 
-/** Pone `mood` y, pasados `ms`, vuelve a pensar (si hay turno) o a esperar y luego dormir. */
+function play($: StateDollar, sound: 'tink' | 'boing' | 'snore' | 'oops', gain = 0.5) {
+  void $.audio.play({ asset: `sounds/${sound}.wav` }, { gain }).catch(() => {})
+}
+
+async function sleep($: StateDollar) {
+  await setMood($, 'sleep')
+  play($, 'snore', 0.3)
+}
+
+/**
+ * Sin nada que hacer: espera (y pasea), de vez en cuando se entretiene con algo
+ * y, a los dos minutos de no hacer nada, se duerme.
+ */
+async function rest($: StateDollar, since?: number) {
+  const start = since ?? (await $.clock.now())
+  const w = await setMood($, 'wait')
+  $.clock.after(35_000, async () => {
+    if (!(await isCurrent($, w))) return
+    if ((await $.clock.now()) - start >= SLEEP_AFTER_MS) return void (await sleep($))
+    const variant = ['yoyo', 'gum', 'book'][Math.floor(Math.random() * 3)] ?? 'yoyo'
+    const b = await setMood($, 'bored', variant)
+    $.clock.after(7_000, async () => {
+      if (await isCurrent($, b)) await rest($, start)
+    })
+  })
+}
+
+/** Pone `mood` y, pasados `ms`, vuelve a pensar (si hay turno) o a descansar. */
 async function flash($: StateDollar, mood: Mood, ms: number, tool = '') {
   const s = await setMood($, mood, tool)
   $.clock.after(ms, async () => {
     if (!(await isCurrent($, s))) return
-    if (turn.working) return void (await setMood($, 'think'))
-    const w = await setMood($, 'wait')
-    $.clock.after(SLEEP_AFTER_MS, async () => {
-      if (await isCurrent($, w)) await setMood($, 'sleep')
-    })
+    if (turn.working) await setMood($, 'think')
+    else await rest($)
   })
 }
 
@@ -561,9 +784,17 @@ async function look$($: StateDollar, birthday: string) {
   wear.tired = turn.working && now - turn.startedAt > 60_000
   wear.coffee = hour >= 7 && hour < 11 && ['wait', 'think', 'write', 'search'].includes(mood)
   wear.asleep = mood === 'sleep'
-  const shown: Mood = lazy && (mood === 'wait' || mood === 'sleep') ? 'hammock' : mood
+  wear.medal = turn.streak >= 10
+  wear.pile = turn.readRun
+  if (mood === 'bored') wear.bored = tool
+  const shown: Mood = lazy && (mood === 'wait' || mood === 'sleep' || mood === 'bored') ? 'hammock' : mood
   let label =
-    tool && !['think', 'wait', 'sleep', 'party', 'detective'].includes(shown) ? `${LABEL[shown]} · ${tool}` : LABEL[shown]
+    shown === 'bored'
+      ? (BORED[tool] ?? LABEL.bored)
+      : tool && !['think', 'wait', 'sleep', 'party', 'detective'].includes(shown)
+        ? `${LABEL[shown]} · ${tool}`
+        : LABEL[shown]
+  if (wear.medal) label += ` · 🏅 ${turn.streak} seguidas sin fallar`
   if (wear.tired) label += ' · ¡uf, qué turno!'
   if (ctx >= 60) label += ` · contexto al ${ctx} %`
   return { shown, label, ctx }
@@ -575,7 +806,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'mascota', description: 'Abre el panel de la mascota' })
     void $.ui.close({ id: PANE })
-    await flash($, 'wait', 0)
+    await rest($)
     return next(e)
   })
 
@@ -585,22 +816,32 @@ export const register: Register = (on, options) => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    turn.debug = DEBUG_PROMPT.test(e.text)
-    if (LAZY_ON.test(e.text)) await update($, flagsAtom, f => ({ ...f, lazy: true }))
-    if (LAZY_OFF.test(e.text)) await update($, flagsAtom, f => ({ ...f, lazy: false }))
-    if (THANKS.test(e.text)) await flash($, 'dance', 4000)
+    const text = e.text
+    turn.debug = DEBUG_PROMPT.test(text)
+    turn.goodbye = BYE.test(text)
+    if (LAZY_ON.test(text)) await update($, flagsAtom, f => ({ ...f, lazy: true }))
+    if (LAZY_OFF.test(text)) await update($, flagsAtom, f => ({ ...f, lazy: false }))
+    if (LAUGH.test(text)) await flash($, 'laugh', 3500)
+    else if (ANGRY.test(text) || isShouting(text)) await flash($, 'sorry', 3500)
+    else if (HELLO.test(text)) await flash($, 'hello', 3000)
+    else if (THANKS.test(text)) {
+      await flash($, 'dance', 4000)
+      play($, 'boing', 0.4)
+    }
     return next(e)
   })
 
   on('turn.start', async ($, e, next) => {
     if (!e.agentId) {
       turn.working = true
+      turn.readRun = 0
       const started = (turn.startedAt = await $.clock.now())
       // Turno largo: al minuto se pone la cinta y suda.
       $.clock.after(60_000, () => {
         if (turn.working && turn.startedAt === started) $.ui.invalidate('ui.render')
       })
-      if ((await read($, moodAtom)).mood !== 'dance') await setMood($, 'think')
+      // Si está reaccionando a lo que escribiste, que termine.
+      if (!PROMPT_MOODS.has((await read($, moodAtom)).mood)) await setMood($, 'think')
     }
     return next(e)
   })
@@ -609,16 +850,41 @@ export const register: Register = (on, options) => {
     if (e.tool === 'Skill' && 'skill' in e && typeof e.skill === 'string' && e.skill.includes('vago-mode'))
       await update($, flagsAtom, f => ({ ...f, lazy: !/off/i.test('args' in e && typeof e.args === 'string' ? e.args : '') }))
     if (QUIET.test(e.tool)) return next(e)
-    const mood: Mood = isDeleting(e) ? 'scared' : moodForCall(e)
-    if (mood === 'hammer') void $.audio.play({ asset: 'sounds/tink.wav' }, { gain: 0.5 }).catch(() => {})
-    const s = await setMood($, mood, e.tool)
+    let mood: Mood = isDeleting(e) ? 'scared' : moodForCall(e)
+    turn.readRun = mood === 'search' ? turn.readRun + 1 : 0
+    let tool = e.tool
+    if (mood === 'search' && turn.readRun >= 5) {
+      mood = 'papers'
+      tool = `${turn.readRun} archivos seguidos`
+    }
+    if (mood === 'hammer') play($, 'tink')
+    let s = await setMood($, mood, tool)
+    // Un comando que tarda: saca el reloj de arena.
+    if (commandOf(e)) {
+      $.clock.after(20_000, async () => {
+        if (await isCurrent($, s)) s = await setMood($, 'hourglass', e.tool)
+      })
+    }
     const ran = await next(e)
     const failed = ran.deny === undefined && ran.isError === true
-    if (mood === 'test') await flash($, failed ? 'testfail' : 'testok', 2500, e.tool)
-    else if (failed) await flash($, 'dizzy', 1800, e.tool)
+    if (failed) {
+      turn.streak = 0
+      play($, 'oops', 0.4)
+    } else turn.streak += 1
+    if (mood === 'test') {
+      await flash($, failed ? 'testfail' : 'testok', 2500, e.tool)
+      if (!failed) play($, 'boing', 0.4)
+    } else if (failed) await flash($, turn.lastFail === e.tool ? 'confused' : 'dizzy', 2000, e.tool)
     else if (await isCurrent($, s)) await setMood($, 'think')
+    turn.lastFail = failed ? e.tool : ''
     return ran
   }).catch(($, e, next) => next(e))
+
+  // La app te pide permiso para una herramienta: levanta el cartel.
+  on('classic.PermissionRequest', async ($, e, next) => {
+    await setMood($, 'please', e.tool_name)
+    return next(e)
+  })
 
   // Mientras Claude redacta texto, el bicho escribe; si vuelve a pensar, piensa.
   on('turn.step', async function* ($, e, next) {
@@ -630,7 +896,7 @@ export const register: Register = (on, options) => {
       if (want && want !== shown) {
         shown = want
         const cur = (await read($, moodAtom)).mood
-        if (cur !== want && cur !== 'dance' && !(want === 'think' && cur === 'detective')) await setMood($, want)
+        if (cur !== want && !PROMPT_MOODS.has(cur) && !(want === 'think' && cur === 'detective')) await setMood($, want)
       }
       yield chunk
     }
@@ -642,7 +908,23 @@ export const register: Register = (on, options) => {
     turn.working = false
     turn.debug = false
     await readContext($).catch(() => {})
-    await flash($, e.isAborted ? 'oops' : 'party', e.isAborted ? 2500 : 3000)
+    if (e.isAborted) {
+      await flash($, 'oops', 2500)
+      play($, 'oops', 0.4)
+    } else if (turn.goodbye) {
+      // Te despides: gorro de dormir, apaga la lámpara y a dormir.
+      turn.goodbye = false
+      const b = await setMood($, 'bedtime')
+      $.clock.after(4_000, async () => {
+        if (!(await isCurrent($, b))) return
+        await sleep($)
+        wear.nightcap = true
+        $.ui.invalidate('ui.render')
+      })
+    } else {
+      await flash($, 'party', 3000)
+      play($, 'boing', 0.4)
+    }
     return done
   })
 
@@ -664,7 +946,7 @@ export const register: Register = (on, options) => {
       const { Svg } = els
       return (
         <Box flexDirection="row" alignItems="center">
-          <Svg source={svg(shown, ctx)} alt={label} isInteractive width={96} height={64} />
+          <Svg source={svg(shown, ctx, true)} alt={label} isInteractive width={288} height={64} />
           <Text dimColor> {label}</Text>
         </Box>
       )
@@ -685,7 +967,7 @@ export const register: Register = (on, options) => {
       const { Svg } = els
       return (
         <Box flexDirection="column" alignItems="center">
-          <Svg source={svg(shown, ctx)} alt={label} isInteractive width={210} height={140} />
+          <Svg source={svg(shown, ctx, false)} alt={label} isInteractive width={210} height={140} />
           <Text dimColor>{label}</Text>
         </Box>
       )
