@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Accessory, Flags, Game, Hand, Mood, MascotState, Stats } from '../types'
+import type { Accessory, Flags, Game, Hand, Memory, Mood, MascotState, Stats } from '../types'
 
 const PANE = 'mascota'
 const TITLE = 'Mascota'
@@ -43,10 +43,20 @@ function fieldOf(e: object, name: string): string {
   return typeof v === 'string' ? v : ''
 }
 
+// Hojas de cálculo y datos, cambios de carpeta y servicios conectados (Gmail, Drive…).
+const DATA_FILE = /\.(csv|tsv|xlsx?|xlsm|parquet)$/i
+const DATA_TOOL = /spreadsheet|_values|sheet|xlsx/i
+const DATA_CMD = /\b(pandas|sqlite3?|psql|duckdb|csvkit|mysql)\b/i
+const MAP_TOOL = /change_directory|request_directory|EnterWorktree|ExitWorktree/
+const MAP_CMD = /^\s*(cd|Set-Location|pushd|chdir)\s+\S+\s*$/i
+const LOCAL_MCP = /^mcp__(ccd_|Claude_Browser|claude-in-chrome|computer-use|visualize|terminal|plugin-authoring|scheduled-tasks|mcp-registry)/
+
 function moodForCall(e: { tool: string }): Mood {
   const tool = e.tool
   const cmd = commandOf(e)
   if (cmd) {
+    if (MAP_CMD.test(cmd)) return 'map'
+    if (DATA_CMD.test(cmd)) return 'abacus'
     if (SECRET_CMD.test(cmd)) return 'vault'
     if (TEST_CMD.test(cmd)) return 'test'
     if (PUBLISH_CMD.test(cmd)) return 'rocket'
@@ -59,6 +69,9 @@ function moodForCall(e: { tool: string }): Mood {
   if ((file && IMAGE_FILE.test(file)) || /screenshot/i.test(tool) || /screenshot|zoom/.test(fieldOf(e, 'action')))
     return 'cinema'
   if (DESIGN_TOOL.test(tool) || (file && DESIGN_FILE.test(file))) return 'paint'
+  if (DATA_TOOL.test(tool) || (file && DATA_FILE.test(file))) return 'abacus'
+  if (MAP_TOOL.test(tool)) return 'map'
+  if (/^mcp__/.test(tool) && !LOCAL_MCP.test(tool)) return 'antenna'
   return moodForTool(tool)
 }
 
@@ -125,6 +138,26 @@ const LABEL: Record<Mood, string> = {
   wakeup: '¡Ay! ¡Estaba durmiendo!',
   money: '💸 ¡Cuántos tokens!',
   friends: '🎉 ¡Han venido los amigos!',
+  puzzle: 'Encajando piezas',
+  worm: '🐛 ¡Bug fuera!',
+  hamster: 'Corriendo en la rueda',
+  antenna: '📡 Conectando con el servicio',
+  fire: '🧯 ¡Apagando fuegos!',
+  map: '🗺️ Cambiando de sitio',
+  abacus: '🧮 Haciendo cuentas',
+  love: '¡Ay, qué cosas me dices! ♥',
+  sleepy: 'Qué sueño… 🥱',
+  ears: '¡Qué gritos! 🙉',
+  hand: '¡Yo, yo! ✋',
+  sing: '♪ La la la ♪',
+  sneeze: '¡Achís! Cuánto polvo',
+  flip: '¡Voltereta!',
+  hatch: '🐣 ¡Ha nacido!',
+  boogie: '💃 Bailando',
+  joke: '🎤 Contando un chiste',
+  simon: '🧠 Memoria',
+  yoga: '🧘 Estirando tras el turno',
+  gift: '🎁 ¡Un regalo!',
 }
 
 const BORED: Record<string, string> = {
@@ -132,7 +165,22 @@ const BORED: Record<string, string> = {
   gum: 'Haciendo pompas de chicle',
   book: 'Leyendo un libro',
   dj: '🎧 Pinchando en modo DJ',
+  butterfly: '🦋 Persiguiendo una mariposa',
+  hiccup: '¡Hip! Tiene hipo',
+  snail: '🐌 Mirando pasar un caracol',
+  water: '🪴 Regando la planta',
+  peek: '🫥 Jugando al escondite',
+  balloon: '🎈 Inflando un globo',
+  leaf: '🍃 Le ha caído una hoja',
+  chalk: '🖍️ Dibujando con tiza',
+  yarn: '🐱 Jugando con el gato',
 }
+const BORED_DAY = ['yoyo', 'gum', 'book', 'butterfly', 'hiccup', 'snail', 'water', 'peek', 'balloon', 'leaf', 'chalk']
+
+const LOVE = /\b(te quiero|te amo|eres (un |una )?(genial|crack|la mejor|el mejor|incre[ií]ble|un sol)|qu[eé] crack|ole t[uú])\b/i
+const SLEEPY = /\b(qu[eé] sue[nñ]o|tengo sue[nñ]o|estoy (muy )?(cansad[oa]|reventad[oa]|agotad[oa])|me caigo de sue[nñ]o)\b/i
+const SING = /\b(la ?la ?la+|lalala)\b|[♪♫🎵🎶]/i
+const QUESTION = /\?\s*$/
 
 // Lo que dices cambia su cara (de más a menos prioridad).
 const LAUGH = /(j[aeiou]){2,}|\bxd+\b|\blol\b|😂|🤣/i
@@ -143,7 +191,9 @@ const isShouting = (t: string) => {
   const letters = t.replace(/[^a-zA-ZÁÉÍÓÚÑáéíóúñ]/g, '')
   return letters.length >= 8 && letters.replace(/[^A-ZÁÉÍÓÚÑ]/g, '').length / letters.length > 0.7
 }
-const PROMPT_MOODS = new Set<Mood>(['dance', 'laugh', 'sorry', 'hello', 'coffee', 'wakeup', 'emoji'])
+const PROMPT_MOODS = new Set<Mood>([
+  'dance', 'laugh', 'sorry', 'hello', 'coffee', 'wakeup', 'emoji', 'love', 'sleepy', 'ears', 'sing', 'hand',
+])
 const COFFEE_PROMPT = /\bcaf[eé](?![a-záéíóúñ])/i
 const MUSIC_ON = /\b(pon|poner|ponme|quiero)\s+(algo\s+de\s+)?(m[uú]sica|musiquita)\b/i
 const MUSIC_OFF = /\b(quita|para|apaga|sin)\s+(la\s+)?(m[uú]sica|musiquita)\b/i
@@ -364,6 +414,78 @@ svg:active .root{transform:translateY(-14px)}
 @keyframes roll2{0%{transform:translateY(-40px) rotate(0)}70%{transform:translateY(4px) rotate(540deg)}100%{transform:translateY(0) rotate(720deg)}}
 @keyframes flipcoin{0%{transform:translateY(0) scaleY(1)}20%{transform:translateY(-40px) scaleY(.1)}40%{transform:translateY(-60px) scaleY(1)}60%{transform:translateY(-40px) scaleY(.1)}80%{transform:translateY(-10px) scaleY(1)}100%{transform:translateY(0) scaleY(1)}}
 @keyframes fly2{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(40px,-50px) rotate(40deg);opacity:0}}
+.hide{display:none}
+.toss{animation:toss 1.8s ease-in infinite;transform-box:fill-box;transform-origin:center}
+.wheel{animation:orbit .9s linear infinite;transform-origin:100px 74px}
+.runlegs .legA{animation:step .2s infinite}.runlegs .legB{animation:step .2s .1s infinite}
+.ping{animation:ping 1.5s ease-out infinite;opacity:0;transform-box:fill-box;transform-origin:center bottom}
+.foam{animation:foam 1s ease-out infinite;opacity:0}
+.bead{animation:bead 1.2s ease-in-out infinite alternate}
+.redden{animation:flash 1s ease-in-out infinite}
+.bigyawn{animation:bigyawn 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.raise{animation:raise .8s ease-in-out infinite;transform-origin:147px 62px}
+.sneeze{animation:sneeze 2s ease-in-out infinite;transform-origin:100px 116px}
+.achoo{animation:achoo 2s infinite;opacity:0}
+.aa{animation:aa 2s infinite;opacity:0}
+.flipjump{animation:flipjump 1.2s ease-in-out infinite;transform-origin:100px 83px}
+.eggtop,.lid{animation:eggtop 3.5s ease-out 1 both;transform-box:fill-box;transform-origin:center}
+.lid{animation-duration:2.5s}
+.appear{animation:appear 3.5s ease-out 1 both;transform-box:fill-box;transform-origin:center bottom}
+.wobble{animation:wobble 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.robot{animation:robot .8s steps(1) infinite}.robotR{animation:robot .8s .4s steps(1) infinite}
+.spin3{animation:spin3 1.2s linear infinite;transform-origin:100px 0}
+.twist{animation:sway .35s ease-in-out infinite;transform-origin:100px 116px}
+.moon{animation:moon 2.4s ease-in-out infinite}
+.moon .legA{animation:step .3s infinite}.moon .legB{animation:step .3s .15s infinite}
+.ommm{animation:zz 3s linear infinite;font:italic 12px sans-serif;fill:#8e6bd8;opacity:0}
+.hic{animation:hic 1.4s ease-out infinite;transform-origin:100px 116px}
+.hip{animation:hip 1.4s infinite;opacity:0}
+.crawl{animation:crawl 7s linear 1 both}
+.pour{animation:pour 2s ease-in-out infinite;transform-origin:150px 80px}
+.peek{animation:peek 3.5s ease-in-out infinite}
+.balloon{animation:balloon 7s ease-in 1 both;transform-box:fill-box;transform-origin:center bottom}
+.leaffall{animation:leaffall 7s ease-in-out 1 both}
+.shakeoff{animation:shakeoff 7s 1 both;transform-origin:100px 116px}
+.yarn{animation:yarn 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.chalk{stroke-dasharray:100;animation:chalk 3s ease-in-out 1 both}
+.fly3{animation:fly3 7s ease-in-out 1 both}
+.flapw{animation:flapw .2s infinite alternate;transform-box:fill-box;transform-origin:center}
+.chaseeyes{animation:eyescan 2s ease-in-out infinite}
+.star{animation:dot 2.4s ease-in-out infinite}
+.zone{cursor:pointer}
+.z0:hover~.root .walk{animation:none;transform:translateX(0)}
+.z1:hover~.root .walk{animation:none;transform:translateX(90px)}
+.z2:hover~.root .walk{animation:none;transform:translateX(215px)}
+.z3:hover~.root .walk{animation:none;transform:translateX(340px)}
+.z4:hover~.root .walk{animation:none;transform:translateX(420px)}
+@keyframes toss{0%,30%{transform:translate(0,0) rotate(0);opacity:1}40%{transform:translate(-8px,-12px) rotate(-25deg);opacity:1}90%{transform:translate(110px,-120px) rotate(560deg);opacity:1}100%{transform:translate(120px,-130px) rotate(620deg);opacity:0}}
+@keyframes ping{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes foam{0%{transform:translate(0,0);opacity:1}100%{transform:translate(26px,8px);opacity:0}}
+@keyframes bead{0%{transform:translateX(0)}100%{transform:translateX(14px)}}
+@keyframes bigyawn{0%,100%{transform:scaleY(.2)}40%,70%{transform:scaleY(1)}}
+@keyframes raise{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+@keyframes sneeze{0%,50%{transform:rotate(0)}65%{transform:rotate(-8deg)}75%{transform:rotate(10deg)}85%,100%{transform:rotate(0)}}
+@keyframes achoo{0%,72%{opacity:0}76%,92%{opacity:1}100%{opacity:0}}
+@keyframes aa{0%,10%{opacity:0}20%,65%{opacity:1}70%,100%{opacity:0}}
+@keyframes flipjump{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-34px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+@keyframes eggtop{0%,35%{transform:translate(0,0) rotate(0);opacity:1}55%{transform:translate(-14px,-34px) rotate(-60deg);opacity:1}100%{transform:translate(-30px,-6px) rotate(-140deg);opacity:0}}
+@keyframes appear{0%,40%{transform:scale(.2);opacity:0}55%{transform:scale(1.15);opacity:1}65%,100%{transform:scale(1);opacity:1}}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-8deg)}86%{transform:rotate(8deg)}94%{transform:rotate(-4deg)}}
+@keyframes robot{0%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes spin3{0%{transform:scaleX(1)}25%{transform:scaleX(0)}50%{transform:scaleX(-1)}75%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes moon{0%,100%{transform:translateX(30px)}50%{transform:translateX(-30px)}}
+@keyframes hic{0%,70%,100%{transform:translateY(0)}76%{transform:translateY(-10px)}84%{transform:translateY(0)}}
+@keyframes hip{0%,72%{opacity:0}76%,92%{opacity:1}100%{opacity:0}}
+@keyframes crawl{0%{transform:translateX(0)}100%{transform:translateX(-190px)}}
+@keyframes pour{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(28deg)}}
+@keyframes peek{0%,15%,100%{transform:translateY(95px)}35%,75%{transform:translateY(52px)}}
+@keyframes balloon{0%{transform:translate(0,0) scale(.2)}45%{transform:translate(0,0) scale(1)}60%{transform:translate(0,-6px) scale(1)}100%{transform:translate(40px,-160px) scale(1)}}
+@keyframes leaffall{0%{transform:translate(40px,-70px) rotate(0)}15%{transform:translate(10px,-50px) rotate(40deg)}30%{transform:translate(30px,-25px) rotate(-20deg)}45%,70%{transform:translate(0,0) rotate(10deg)}80%{transform:translate(-30px,-10px) rotate(-60deg)}100%{transform:translate(-80px,60px) rotate(-120deg)}}
+@keyframes shakeoff{0%,70%{transform:rotate(0)}73%{transform:rotate(-8deg)}76%{transform:rotate(8deg)}79%{transform:rotate(-8deg)}82%,100%{transform:rotate(0)}}
+@keyframes yarn{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(26px) rotate(300deg)}}
+@keyframes chalk{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+@keyframes fly3{0%{transform:translate(120px,-40px)}25%{transform:translate(60px,-60px)}50%{transform:translate(20px,-20px)}75%{transform:translate(-40px,-70px)}100%{transform:translate(-160px,-30px)}}
+@keyframes flapw{0%{transform:scaleX(1)}100%{transform:scaleX(.2)}}
 `
 
 const EYES = {
@@ -414,7 +536,50 @@ const wear = {
   big: '', // el emoji gigante que te devuelve
   dice: [1, 1] as number[],
   coin: 'cara',
+  pieces: 0, // archivos editados en el turno (puzzle)
+  move: '', // el baile de /mascota baila
+  simon: '', // la luz encendida del juego de memoria
+  flips: '', // respuestas al dar la voltereta
+  dream: '', // con qué sueña
+  baby: false, // ya nació la mascota bebé
+  gift: false, // hay regalo del día sin abrir
+  giftHat: false, // gorro de fiesta del regalo
 }
+
+/** La mascota bebé: pequeñita, con sus patitas que también pasean. */
+const babySvg = (x: number, y: number) =>
+  `<g class="legA"><rect x="${x + 3}" y="${y + 18}" width="4" height="6" fill="${OR}"/><rect x="${x + 17}" y="${y + 18}" width="4" height="6" fill="${OR}"/></g>` +
+  `<g class="legB"><rect x="${x + 9}" y="${y + 18}" width="4" height="6" fill="${OR}"/><rect x="${x + 23}" y="${y + 18}" width="4" height="6" fill="${OR}"/></g>` +
+  `<rect x="${x}" y="${y}" width="30" height="18" fill="${OR}"/>` +
+  `<rect x="${x + 7}" y="${y + 5}" width="3" height="6" fill="${DK}"/><rect x="${x + 20}" y="${y + 5}" width="3" height="6" fill="${DK}"/>`
+
+/** El huevo de la racha: una grieta más cada día seguido. */
+const CRACKS = ['M470,98 l4,3 l3,-4', 'M480,94 l3,4 l4,-2', 'M468,106 l5,2 l2,-4', 'M482,104 l3,4 l3,-3', 'M474,112 l4,-3 l4,3', 'M476,90 l2,4 l4,-1']
+function eggSvg(days: number) {
+  const cracks = CRACKS.slice(0, Math.max(0, Math.min(days - 1, 6)))
+    .map(d => `<path d="${d}" fill="none" stroke="#8a7a5a" stroke-width="1.5"/>`)
+    .join('')
+  return (
+    `<ellipse cx="478" cy="119" rx="12" ry="3" fill="rgba(0,0,0,.15)"/>` +
+    `<g class="wobble"><ellipse cx="478" cy="103" rx="12" ry="15" fill="#fff8e6" stroke="#d8c8a0"/>` +
+    `<circle cx="472" cy="100" r="2" fill="#e8b4c8"/><circle cx="484" cy="108" r="1.6" fill="#a8d0e8"/>${cracks}</g>`
+  )
+}
+
+const GIFT_BOX =
+  `<g class="wobble"><rect x="506" y="100" width="22" height="16" fill="#e86a92"/><rect x="515" y="100" width="4" height="16" fill="#FFC83D"/>` +
+  `<rect x="503" y="95" width="28" height="6" fill="#d65a80"/><rect x="515" y="95" width="4" height="6" fill="#FFC83D"/></g>`
+
+const STARS = [[40, 20], [120, 12], [210, 30], [300, 14], [380, 26], [450, 10], [590, 34], [250, 8], [160, 44], [340, 40]]
+const NIGHT_SKY =
+  `<rect x="0" y="0" width="630" height="140" rx="14" fill="#0e1430" opacity=".5"/>` +
+  `<circle cx="520" cy="26" r="11" fill="#f6f1c7"/><circle cx="516" cy="23" r="2" fill="#e2dcaa"/><circle cx="524" cy="30" r="1.5" fill="#e2dcaa"/>` +
+  STARS.map(([x, y], i) => `<rect x="${x}" y="${y}" width="3" height="3" fill="#fff" class="star" style="animation-delay:${((i * 0.37) % 2.4).toFixed(2)}s"/>`).join('')
+
+/** Zonas invisibles de la franja: con el ratón encima, se va hacia ese lado. */
+const ZONES = [0, 1, 2, 3, 4]
+  .map(i => `<rect class="zone z${i}" x="${i * 126}" y="0" width="126" height="140" fill="none" pointer-events="all"/>`)
+  .join('')
 
 /** La llamita de la racha, con los días dentro. */
 function streakSvg(days: number) {
@@ -516,7 +681,9 @@ function creature({ eyes = EYES.open, armL = '', armR = '', armsUp = false, hat 
           ? TOPHAT
           : wear.occasion
             ? HATS[wear.occasion]
-            : '') +
+            : wear.giftHat
+              ? HATS.bday
+              : '') +
     (wear.acc.includes('pajarita') ? BOWTIE : '') +
     (wear.coffee && !armsUp ? COFFEE : '') +
     (wear.medal ? MEDAL : '') +
@@ -541,7 +708,13 @@ function scene(mood: Mood): string {
       return (
         SHADOW +
         `<g class="breathe">${creature({ eyes: EYES.closed })}</g>` +
-        `<text x="140" y="48" class="z">z</text><text x="146" y="44" class="z z2">Z</text><text x="152" y="40" class="z z3">z</text>`
+        `<text x="140" y="48" class="z">z</text><text x="146" y="44" class="z z2">Z</text><text x="152" y="40" class="z z3">z</text>` +
+        // Lo que sueña, en una nube.
+        (wear.dream
+          ? `<circle cx="132" cy="44" r="2.5" fill="#fff" stroke="#bbb"/><circle cx="160" cy="36" r="4" fill="#fff" stroke="#bbb"/>` +
+            `<ellipse cx="184" cy="18" rx="20" ry="14" fill="#fff" stroke="#bbb"/>` +
+            `<text x="184" y="24" text-anchor="middle" font-size="16">${wear.dream}</text>`
+          : '')
       )
     case 'wait':
       return SHADOW + `<g class="bob">${creature({ armR: 'wave' })}</g>`
@@ -887,6 +1060,8 @@ function scene(mood: Mood): string {
         `<g class="bob">${creature({ eyes: `<g class="closing">${EYES.open}</g>` })}</g>`
       )
     case 'bored': {
+      const other = boredScene(wear.bored)
+      if (other) return other
       if (wear.bored === 'dj')
         // Modo DJ (solo de noche): platos, luces neón cian y magenta, y cascos.
         return (
@@ -1022,6 +1197,307 @@ function scene(mood: Mood): string {
         `<g class="tremble">${creature({ eyes: EYES.wide, armsUp: true })}` +
         `<g class="drop"><rect x="134" y="52" width="5" height="8" fill="#7cc4f0"/></g></g>`
       )
+    default:
+      return moreScenes(mood)
+  }
+}
+
+const NOTES =
+  `<text x="22" y="60" class="note" fill="#e86a92">♪</text><text x="168" y="54" class="note n2" fill="#5b9bd5">♫</text><text x="40" y="40" class="note n3" fill="#b28cf0">♪</text>`
+
+/** Las escenas de la 0.7: trabajo, lo que dices, comandos y vida propia. */
+function moreScenes(mood: Mood): string {
+  switch (mood) {
+    case 'puzzle': {
+      // Una pieza por archivo editado en el turno; la última va cayendo.
+      const n = Math.min(Math.max(wear.pieces, 1), 6)
+      const cols = ['#e86a92', '#5b9bd5', '#FFC83D', '#7cc576', '#b28cf0', '#22c7e0']
+      let p = ''
+      for (let i = 0; i < 6; i++) {
+        const x = 152 + (i % 3) * 16
+        const y = 80 + Math.floor(i / 3) * 16
+        p +=
+          i < n
+            ? `<g class="${i === n - 1 ? 'paper' : ''}"><rect x="${x}" y="${y}" width="15" height="15" fill="${cols[i]}"/><circle cx="${x + 15}" cy="${y + 7.5}" r="3" fill="${cols[i]}"/></g>`
+            : `<rect x="${x + 1}" y="${y + 1}" width="13" height="13" fill="none" stroke="#bbb" stroke-dasharray="2 2"/>`
+      }
+      return (
+        SHADOW +
+        `<rect x="148" y="76" width="54" height="38" fill="#e9dcc3" stroke="#a8743f"/>` +
+        p +
+        `<g class="bob">${creature({ eyes: look(5, 3), armR: 'tapR' })}</g>`
+      )
+    }
+    case 'worm':
+      // Saca el gusanito de la pantalla y lo lanza fuera.
+      return (
+        SHADOW +
+        `<rect x="150" y="58" width="54" height="40" fill="#2b2b2b"/><rect x="154" y="62" width="46" height="32" fill="#1e3a5f"/>` +
+        `<rect x="158" y="68" width="20" height="3" fill="#6fdc8c"/><rect x="158" y="76" width="30" height="3" fill="#6fdc8c"/><rect x="158" y="84" width="14" height="3" fill="#6fdc8c"/>` +
+        `<rect x="172" y="98" width="10" height="10" fill="#555"/><rect x="160" y="108" width="34" height="5" fill="#555"/>` +
+        `<g class="bob">${creature({ eyes: EYES.happy, armR: 'throw' })}</g>` +
+        `<g class="toss"><circle cx="164" cy="78" r="4.5" fill="#7cc576"/><circle cx="171" cy="76" r="4.5" fill="#8be08b"/>` +
+        `<circle cx="178" cy="78" r="4.5" fill="#7cc576"/><circle cx="185" cy="76" r="5" fill="#8be08b"/><rect x="185" y="73" width="2" height="2" fill="#222"/></g>` +
+        `<text x="20" y="40" font-family="sans-serif" font-weight="bold" font-size="13" fill="#3a9d4a" class="later">¡fuera!</text>`
+      )
+    case 'hamster':
+      return (
+        `<line x1="70" y1="122" x2="92" y2="74" stroke="#888" stroke-width="4"/><line x1="130" y1="122" x2="108" y2="74" stroke="#888" stroke-width="4"/>` +
+        `<g class="wheel"><circle cx="100" cy="74" r="46" fill="none" stroke="#9aa0a6" stroke-width="5"/>` +
+        [0, 45, 90, 135]
+          .map(a => `<line x1="100" y1="28" x2="100" y2="120" stroke="#c4c8cc" stroke-width="2" transform="rotate(${a} 100 74)"/>`)
+          .join('') +
+        `</g><g class="runlegs"><g transform="translate(100 118) scale(.55) translate(-100 -116)">${creature({ eyes: look(5, 0) })}</g></g>` +
+        `<g class="sweat"><rect x="128" y="76" width="4" height="6" fill="#7cc4f0"/></g>`
+      )
+    case 'antenna':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(0, -4), hat: false })}` +
+        `<rect x="98" y="28" width="4" height="22" fill="#555"/><circle cx="100" cy="26" r="5" fill="#e5484d"/>` +
+        `<path d="M86,18 Q100,4 114,18" fill="none" stroke="#5b9bd5" stroke-width="3" class="ping"/>` +
+        `<path d="M78,14 Q100,-8 122,14" fill="none" stroke="#5b9bd5" stroke-width="3" class="ping" style="animation-delay:.5s"/>` +
+        `<path d="M70,10 Q100,-20 130,10" fill="none" stroke="#5b9bd5" stroke-width="3" class="ping" style="animation-delay:1s"/></g>`
+      )
+    case 'fire':
+      return (
+        SHADOW +
+        `<g transform="translate(178 116)"><g class="flame2"><path d="M0,0 C-14,-4 -12,-20 -4,-30 C-4,-20 4,-22 2,-34 C14,-24 16,-6 0,0 Z" fill="#ff7a1a"/>` +
+        `<path d="M0,0 C-6,-2 -6,-10 -2,-16 C0,-10 6,-10 4,-18 C10,-10 8,-2 0,0 Z" fill="#FFC83D"/></g></g>` +
+        `<g class="shake">${creature({ eyes: EYES.wide })}</g>` +
+        `<rect x="136" y="72" width="14" height="30" rx="4" fill="#e5484d"/><rect x="139" y="66" width="8" height="6" fill="#333"/>` +
+        `<path d="M147,68 Q156,64 160,72" fill="none" stroke="#333" stroke-width="3"/>` +
+        [0, 1, 2, 3]
+          .map(
+            i =>
+              `<circle cx="160" cy="${74 + (i % 2) * 4}" r="${5 + (i % 2)}" fill="#fff" stroke="#ddd" class="foam" style="animation-delay:${(i * 0.25).toFixed(2)}s"/>`,
+          )
+          .join('')
+      )
+    case 'map':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(0, 5) })}</g>` +
+        `<polygon points="62,80 88,76 112,82 138,78 138,112 112,116 88,110 62,114" fill="#f3e2b3" stroke="#c8a06a"/>` +
+        `<line x1="88" y1="76" x2="88" y2="110" stroke="#c8a06a"/><line x1="112" y1="82" x2="112" y2="116" stroke="#c8a06a"/>` +
+        `<path d="M70,106 Q84,90 98,98 T122,90" fill="none" stroke="#e5484d" stroke-width="2" stroke-dasharray="3 3"/>` +
+        `<g class="tick"><line x1="120" y1="84" x2="130" y2="94" stroke="#e5484d" stroke-width="3"/><line x1="130" y1="84" x2="120" y2="94" stroke="#e5484d" stroke-width="3"/></g>`
+      )
+    case 'abacus': {
+      const cols = ['#e5484d', '#5b9bd5', '#FFC83D', '#7cc576']
+      const rods = [0, 1, 2, 3]
+        .map(r => {
+          const y = 72 + r * 10
+          return (
+            `<line x1="152" y1="${y}" x2="198" y2="${y}" stroke="#8B5A2B" stroke-width="1.5"/>` +
+            [0, 1, 2]
+              .map(
+                b =>
+                  `<circle cx="${157 + b * 8}" cy="${y}" r="3.6" fill="${cols[r]}" class="bead" style="animation-delay:${((r * 3 + b) * 0.17).toFixed(2)}s"/>`,
+              )
+              .join('')
+          )
+        })
+        .join('')
+      return (
+        SHADOW +
+        `<rect x="148" y="64" width="54" height="44" fill="none" stroke="#8B5A2B" stroke-width="4"/>` +
+        rods +
+        `<rect x="150" y="108" width="6" height="8" fill="#8B5A2B"/><rect x="194" y="108" width="6" height="8" fill="#8B5A2B"/>` +
+        `<g class="bob">${creature({ eyes: look(5, 2), armR: 'tapR' })}</g>`
+      )
+    }
+    case 'love':
+      return (
+        SHADOW +
+        `<text x="56" y="44" class="hearts">♥</text><text x="126" y="40" class="hearts n2">♥</text><text x="92" y="28" class="hearts n3">♥</text><text x="152" y="62" class="hearts">♥</text>` +
+        `<g class="wiggle">${creature({ eyes: EYES.happy })}<rect x="60" y="50" width="80" height="50" fill="#e5484d" opacity=".35" class="redden"/>` +
+        `<rect x="64" y="80" width="10" height="5" fill="#ff8fa3"/><rect x="126" y="80" width="10" height="5" fill="#ff8fa3"/></g>`
+      )
+    case 'sleepy':
+      return (
+        SHADOW +
+        `<g class="breathe">${creature({ eyes: EYES.closed, armsUp: true })}<ellipse cx="100" cy="88" rx="8" ry="9" fill="#5a1f1f" class="bigyawn"/></g>` +
+        `<text x="146" y="44" font-family="sans-serif" font-style="italic" font-size="12" fill="#8a8fa0" class="aa">aaahh…</text>`
+      )
+    case 'ears':
+      return (
+        SHADOW +
+        `<g class="tremble">${creature({ eyes: EYES.closed, armL: 'hide', armR: 'hide' })}` +
+        `<rect x="48" y="58" width="14" height="16" fill="${OR}"/><rect x="138" y="58" width="14" height="16" fill="${OR}"/></g>` +
+        `<g stroke="#e5484d" stroke-width="2.5" class="flash"><line x1="30" y1="54" x2="40" y2="60"/><line x1="28" y1="68" x2="40" y2="68"/><line x1="30" y1="82" x2="40" y2="76"/>` +
+        `<line x1="170" y1="54" x2="160" y2="60"/><line x1="172" y1="68" x2="160" y2="68"/><line x1="170" y1="82" x2="160" y2="76"/></g>`
+      )
+    case 'hand':
+      return (
+        SHADOW +
+        `<text x="164" y="40" class="qm">?</text>` +
+        `<g class="bob">${creature({ eyes: look(2, -4), armR: 'hide' })}` +
+        `<g class="raise"><rect x="140" y="20" width="14" height="44" fill="${OR}"/><rect x="138" y="12" width="18" height="12" fill="${OR}"/></g></g>`
+      )
+    case 'sing':
+      return (
+        SHADOW +
+        NOTES +
+        `<g class="sway">${creature({ eyes: EYES.happy, armR: 'hide' })}<ellipse cx="100" cy="88" rx="6" ry="6" fill="#5a1f1f" class="chew"/>` +
+        `<line x1="118" y1="88" x2="142" y2="80" stroke="#333" stroke-width="5"/><circle cx="114" cy="88" r="6" fill="#888"/>` +
+        `<rect x="140" y="72" width="14" height="14" fill="${OR}"/></g>`
+      )
+    case 'sneeze':
+      return (
+        SHADOW +
+        `<text x="140" y="40" font-family="sans-serif" font-size="12" fill="#8a8fa0" class="aa">a… a…</text>` +
+        `<g class="sneeze">${creature({ eyes: EYES.closed })}</g>` +
+        `<g class="achoo"><text x="146" y="58" font-family="sans-serif" font-weight="bold" font-size="15" fill="#e5484d">¡ACHÍS!</text>` +
+        `<circle cx="150" cy="86" r="5" fill="#ddd"/><circle cx="162" cy="80" r="4" fill="#ddd"/><circle cx="170" cy="90" r="6" fill="#ddd"/></g>`
+      )
+    case 'flip':
+      return (
+        SHADOW +
+        `<text x="20" y="40" class="note" fill="#FFC83D">★</text><text x="170" y="34" class="note n2" fill="#FFC83D">★</text>` +
+        `<text x="166" y="72" font-family="sans-serif" font-weight="bold" font-size="16" fill="#5b9bd5">${wear.flips.replace(/\D/g, '')}</text>` +
+        `<g class="flipjump">${creature({ eyes: EYES.happy, armsUp: true })}</g>`
+      )
+    case 'hatch':
+      // Se rompe el huevo y sale la mascota bebé.
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: EYES.wide, armsUp: true })}</g>` +
+        `<ellipse cx="172" cy="118" rx="16" ry="4" fill="rgba(0,0,0,.15)"/>` +
+        `<g class="appear">${babySvg(158, 76)}</g>` +
+        `<path d="M156,96 L162,90 L168,97 L174,89 L180,96 L188,91 L188,104 Q188,118 172,118 Q156,118 156,104 Z" fill="#fff8e6" stroke="#d8c8a0"/>` +
+        `<g class="eggtop"><path d="M156,96 Q156,70 172,70 Q188,70 188,91 L180,96 L174,89 L168,97 L162,90 Z" fill="#fff8e6" stroke="#d8c8a0"/>` +
+        `<circle cx="166" cy="80" r="2.5" fill="#e8b4c8"/><circle cx="178" cy="84" r="2" fill="#a8d0e8"/></g>` +
+        `<text x="146" y="44" class="hearts">♥</text>`
+      )
+    case 'boogie': {
+      const m = wear.move
+      if (m === 'robot')
+        return (
+          SHADOW +
+          `<g class="groove">${creature({ eyes: look(0, 0), armL: 'robot', armR: 'robotR' })}</g>` +
+          `<text x="156" y="40" font-family="monospace" font-size="11" fill="#5b9bd5" class="flash">bip bop</text>`
+        )
+      if (m === 'giro') return SHADOW + NOTES + `<g class="spin3">${creature({ eyes: EYES.happy, armsUp: true })}</g>`
+      if (m === 'twist') return SHADOW + NOTES + `<g class="twist">${creature({ eyes: EYES.happy, armL: 'upL', armR: 'upR' })}</g>`
+      return (
+        SHADOW +
+        `<g class="moon">${creature({ eyes: look(-4, 0) })}</g>` +
+        `<text x="150" y="40" font-family="sans-serif" font-style="italic" font-size="11" fill="#8a8fa0">moonwalk</text>`
+      )
+    }
+    case 'joke':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: EYES.happy, armR: 'tapR' })}</g>` +
+        `<rect x="156" y="104" width="32" height="12" fill="#c0392b"/><ellipse cx="172" cy="104" rx="16" ry="6" fill="#f3e2b3" stroke="#999"/>` +
+        `<line x1="198" y1="72" x2="198" y2="116" stroke="#888" stroke-width="2"/><ellipse cx="198" cy="72" rx="11" ry="3" fill="#FFC83D" class="flash"/>`
+      )
+    case 'simon': {
+      const L: [string, string, number, number][] = [
+        ['rojo', '#e5484d', 152, 64],
+        ['verde', '#4caf50', 178, 64],
+        ['azul', '#4a90e2', 152, 90],
+        ['amarillo', '#FFC83D', 178, 90],
+      ]
+      return (
+        SHADOW +
+        `<rect x="148" y="60" width="54" height="54" rx="8" fill="#333"/>` +
+        L.map(
+          ([n, c, x, y]) =>
+            `<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="${c}" opacity="${wear.simon === n ? 1 : 0.28}"/>`,
+        ).join('') +
+        `<g class="bob">${creature({ eyes: look(5, 2) })}</g>`
+      )
+    }
+    case 'yoga':
+      return (
+        `<rect x="40" y="114" width="120" height="6" rx="3" fill="#8e6bd8"/>` +
+        SHADOW +
+        `<g class="breathe">${creature({ eyes: EYES.closed, armL: 'hide', armR: 'hide' })}` +
+        `<rect x="66" y="22" width="14" height="30" fill="${OR}" transform="rotate(20 73 50)"/><rect x="120" y="22" width="14" height="30" fill="${OR}" transform="rotate(-20 127 50)"/></g>` +
+        `<text x="150" y="44" class="ommm">ommm…</text><text x="30" y="40" class="ommm n2">ommm…</text>`
+      )
+    case 'gift':
+      return (
+        SHADOW +
+        `<g class="jump">${creature({ eyes: EYES.wide, armsUp: true })}</g>` +
+        `<rect x="156" y="92" width="34" height="24" fill="#e86a92"/><rect x="170" y="92" width="6" height="24" fill="#FFC83D"/>` +
+        `<g class="lid"><rect x="152" y="84" width="42" height="9" fill="#d65a80"/><rect x="170" y="84" width="6" height="9" fill="#FFC83D"/></g>` +
+        `<text x="160" y="70" class="twinkle" font-size="14" fill="#FFC83D">✦</text><text x="182" y="60" class="twinkle k2" font-size="12" fill="#FFC83D">✦</text>`
+      )
+    default:
+      return SHADOW + creature({})
+  }
+}
+
+/** Vida propia: lo que hace mientras espera, además del yoyó, el chicle, el libro y el DJ. */
+function boredScene(v: string): string {
+  switch (v) {
+    case 'butterfly':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: `<g class="chaseeyes">${EYES.open}</g>`, armR: 'wave' })}</g>` +
+        `<g class="fly3"><g transform="translate(100 40)"><g class="flapw"><ellipse cx="-5" cy="0" rx="6" ry="8" fill="#b28cf0"/><ellipse cx="5" cy="0" rx="6" ry="8" fill="#e86a92"/></g>` +
+        `<rect x="-1" y="-6" width="2" height="12" fill="#333"/></g></g>`
+      )
+    case 'hiccup':
+      return (
+        SHADOW +
+        `<g class="hic">${creature({ eyes: look(0, -2) })}</g>` +
+        `<text x="150" y="44" font-family="sans-serif" font-weight="bold" font-size="13" fill="#5b9bd5" class="hip">¡hip!</text>`
+      )
+    case 'snail':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: `<g class="eyescan">${EYES.open}</g>` })}</g>` +
+        `<g class="crawl"><g transform="translate(196 110)"><ellipse cx="0" cy="4" rx="12" ry="3.5" fill="#c9b27a"/><circle cx="2" cy="-3" r="7" fill="#a0522d"/>` +
+        `<circle cx="2" cy="-3" r="3.5" fill="none" stroke="#e8c36a" stroke-width="1.5"/><line x1="-9" y1="2" x2="-12" y2="-6" stroke="#c9b27a" stroke-width="1.5"/>` +
+        `<circle cx="-12" cy="-7" r="1.4" fill="#333"/></g></g>`
+      )
+    case 'water':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(5, 3) })}</g>` +
+        `<g class="pour"><rect x="146" y="74" width="22" height="18" fill="#5b9bd5"/><rect x="142" y="78" width="6" height="10" fill="none" stroke="#3d7ab8" stroke-width="2.5"/>` +
+        `<polygon points="168,80 184,70 186,74 168,86" fill="#5b9bd5"/></g>` +
+        [0, 1, 2]
+          .map(i => `<rect x="${186 + i * 3}" y="${80 + i * 2}" width="2" height="5" fill="#7cc4f0" class="drop" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`)
+          .join('')
+      )
+    case 'peek':
+      return `<g class="peek">${creature({ eyes: look(0, -3) })}</g>`
+    case 'balloon':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(3, -5), armR: 'tapR' })}</g>` +
+        `<g class="balloon"><ellipse cx="160" cy="34" rx="16" ry="20" fill="#e5484d"/><polygon points="157,53 163,53 160,58" fill="#c0392b"/>` +
+        `<ellipse cx="154" cy="28" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M160,58 Q154,66 150,74" fill="none" stroke="#555"/></g>`
+      )
+    case 'leaf':
+      return (
+        SHADOW +
+        `<g class="shakeoff">${creature({ eyes: look(0, -5) })}</g>` +
+        `<g class="leaffall"><g transform="translate(108 40)"><path d="M0,0 Q10,-10 20,0 Q10,10 0,0 Z" fill="#e0902b"/><line x1="0" y1="0" x2="20" y2="0" stroke="#a0522d"/></g></g>`
+      )
+    case 'chalk':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: look(5, 5), armR: 'tapR' })}</g>` +
+        `<rect x="150" y="80" width="4" height="10" fill="#fff" stroke="#ccc"/>` +
+        `<circle cx="168" cy="104" r="8" pathLength="100" class="chalk" stroke="#FFC83D" stroke-width="2.5" fill="none"/>` +
+        `<path d="M190,104 l5,-5 a3,3 0 0 1 5,5 l-10,10 l-10,-10 a3,3 0 0 1 5,-5 z" pathLength="100" class="chalk" style="animation-delay:2s" stroke="#e86a92" stroke-width="2.5" fill="none"/>` +
+        `<path d="M150,124 l10,-6 l8,5 l10,-8 l10,6" pathLength="100" class="chalk" style="animation-delay:4s" stroke="#5b9bd5" stroke-width="2.5" fill="none"/>`
+      )
+    case 'yarn':
+      return (
+        SHADOW +
+        `<g class="bob">${creature({ eyes: `<g class="eyescan">${EYES.open}</g>`, armR: 'tapR' })}</g>` +
+        `<path d="M150,108 Q164,96 176,112" fill="none" stroke="#e86a92" stroke-width="1.5"/>` +
+        `<g class="yarn"><circle cx="160" cy="110" r="7" fill="#e86a92"/><path d="M155,106 q5,4 10,0 M154,111 q6,4 12,0" stroke="#b54a6f" fill="none"/></g>`
+      )
+    default:
+      return ''
   }
 }
 
@@ -1043,14 +1519,23 @@ const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
   const s = mood === 'pose' ? 1 : inflateOf(ctx)
   const w = wide ? 630 : 210
   const walking = wide && mood === 'wait'
-  const cat = wear.cat && CAT_MOODS.has(mood) ? catAt(wide ? 560 : 168, mood === 'sleep') : ''
+  const yarn = mood === 'bored' && wear.bored === 'yarn'
+  // Con el ovillo, el gato se acerca a jugar.
+  const cat = wear.cat && CAT_MOODS.has(mood) ? catAt(yarn ? 186 : wide ? 560 : 168, mood === 'sleep') : ''
+  // A regar: se acerca a la maceta.
+  const shift = wide && mood === 'bored' && wear.bored === 'water' ? 420 : 0
+  const baby = wide && wear.baby && (mood === 'wait' || mood === 'sleep') ? `<g class="${walking ? '' : 'bob'}">${babySvg(14, 92)}</g>` : ''
   const out =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 140" width="${w}" height="140"><style>${CSS}</style>` +
+    (wide && night ? NIGHT_SKY : '') +
     (wear.occasion === 'halloween' ? PUMPKIN : '') +
     cat +
     (wide ? plantSvg(596, wear.plant, wear.wilted) + streakSvg(wear.streak) : '') +
-    `<g class="root"><g class="${walking ? 'walk' : ''}">` +
-    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}${bubbleSvg(wear.bubble)}</g></g></g>` +
+    (wide && !wear.baby && wear.streak >= 1 ? eggSvg(wear.streak) : '') +
+    (wide && wear.gift ? GIFT_BOX : '') +
+    (wide ? ZONES : '') +
+    `<g class="root"><g class="${walking ? 'walk' : ''}" transform="translate(${shift} 0)">${baby}` +
+    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}${bubbleSvg(wear.bubble, wide)}</g></g></g>` +
     HEART +
     `</svg>`
   // El color elegido sustituye al naranja de siempre.
@@ -1058,10 +1543,10 @@ const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
 }
 
 /** El bocadillo con lo que dice, encima de la cabeza (el texto va escapado). */
-function bubbleSvg(text: string) {
+function bubbleSvg(text: string, wide = false) {
   if (!text) return ''
   const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const w = Math.min(200, 16 + text.length * 6.4)
+  const w = Math.min(wide ? 420 : 200, 16 + text.length * 6.4)
   return (
     `<g class="bubble"><rect x="112" y="2" width="${w.toFixed(0)}" height="22" rx="10" fill="#fff" stroke="#bbb"/>` +
     `<polygon points="118,22 112,36 128,23" fill="#fff" stroke="#bbb"/><rect x="117" y="20" width="12" height="3" fill="#fff"/>` +
@@ -1112,6 +1597,10 @@ const ASCII: Record<Mood, string> = {
   vault: '( ⌐■_■ ) [🔐]', rocket: '( o_o ) 🚀', sweep: '( o_o )ノ🧹', heavy: '( >_< ) [▓▓▓]', cinema: '( 🕶 ) 🍿',
   eat: '( ^_^ ) 🍪', pet: '( ^ω^ ) ♥', coffee: '( ^_^ ) ☕', emoji: '\\( ^_^ )/', dice: '( o_o ) 🎲🎲',
   coin: '( o_o ) 🪙', guess: '( ¬_¬ ) ¿?', wakeup: '( O_O )!! zZ→', money: '( O_O ) 💸', friends: '\\(^_^)/ \\(^o^)/',
+  puzzle: '( o_o ) [▦▦]', worm: '( ^_^ )ノ~🐛', hamster: '(( o_o ))', antenna: '( o_o )📡', fire: '( O_O )🧯🔥',
+  map: '( o_o )[🗺]', abacus: '( o_o ) [:::]', love: '( ♥_♥ )', sleepy: '( -o- ) aah…', ears: '( >_< )🙉',
+  hand: '( o_o )/ ?', sing: '( ^o^ )🎤♪', sneeze: '( >_< ) ¡achís!', flip: '\\( ^_^ )/ ↻', hatch: '( O_O ) 🐣',
+  boogie: '♪ ┏( ^_^ )┛ ♪', joke: '( ^_^ )🎤', simon: '( o_o ) [■■]', yoga: '( -_- ) 🧘', gift: '( O_O ) 🎁',
 }
 
 // ---------- estado ----------
@@ -1147,15 +1636,48 @@ const turn = {
   effort: '' as string, // esfuerzo de razonamiento del paso en curso
   secret: 0, // el número de «adivina» (0: sin partida)
   tries: 0,
+  sameTool: '', // la última herramienta, para la rueda del hámster
+  sameRun: 0,
+  failRun: 0, // fallos seguidos (a los 3, el extintor)
+  searches: 0, // búsquedas del turno (a las 12, estornuda)
+  sneezed: false,
+  giftHatUntil: 0,
 }
+
+// Lo de cada día y lo que recuerda entre sesiones, además de racha y planta.
+let petName = ''
+let giftDay = ''
+type DayStats = { turns: number; tools: number; commands: number; tests: number }
+let week: Record<string, DayStats> = {}
+
+const JOKES: [string, string][] = [
+  ['¿Cuántos programadores hacen falta para cambiar una bombilla?', 'Ninguno: es un problema de hardware.'],
+  ['Hay 10 tipos de personas…', 'las que saben binario y las que no.'],
+  ['¿Qué le dice un bit a otro?', 'Nos vemos en el bus.'],
+  ['Funciona en mi máquina.', 'Pues mandamos tu máquina a producción.'],
+  ['Mi código no tiene bugs…', '…tiene funcionalidades sorpresa.'],
+  ['¿Por qué los programadores confunden Halloween y Navidad?', 'Porque OCT 31 = DEC 25.'],
+  ['Una consulta SQL entra en un bar y ve dos mesas…', '…y pregunta: «¿puedo hacer un JOIN?»'],
+  ['¿Qué le dijo el 0 al 8?', '¡Bonito cinturón!'],
+  ['Toc, toc. ¿Quién es?', '(…30 segundos después…) Java.'],
+  ['¿Por qué el programador dejó la dieta?', 'Porque tenía demasiadas cookies.'],
+]
+const MOVES = ['robot', 'giro', 'twist', 'moonwalk', 'clásico']
+const DREAMS = ['🍪', '🐱', '🐛', '🧶', '🚀', '☕', '🎈', '🦋']
+
+const SIMON = ['rojo', 'verde', 'azul', 'amarillo']
+const SIMON_ICON: Record<string, string> = { rojo: '🔴', verde: '🟢', azul: '🔵', amarillo: '🟡' }
+const NO_MEMORY: Memory = { on: false, seq: [], pos: 0, showing: false, best: 0 }
+const memoryAtom = atom({ plugin: 'mascota', key: 'memory' } as const, NO_MEMORY, { shape: 'memoria-1' })
 
 const EFFORT_SCALE: Record<string, number> = { low: 0.8, medium: 1, high: 1.2, xhigh: 1.35, max: 1.5 }
 const EMOJI = /\p{Extended_Pictographic}/gu
 
 // ---------- cada día: racha y planta (para siempre, en $.store) ----------
 
-type Daily = { last: string; streak: number; plant: number; wilted: boolean }
-const daily: Daily = { last: '', streak: 0, plant: 0, wilted: false }
+type Daily = { last: string; streak: number; plant: number; wilted: boolean; baby?: boolean }
+const daily: Daily = { last: '', streak: 0, plant: 0, wilted: false, baby: false }
+let hatchedNow = false
 
 const dayOf = (ms: number) => {
   const d = new Date(ms)
@@ -1166,7 +1688,7 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.p
 /** El primer uso de cada día suma a la racha y riega la planta; tras una semana sin venir, se mustia. */
 async function loadDaily($: StateDollar, now: number) {
   const saved = (await $.store.get('diario')) as Partial<Daily> | undefined
-  Object.assign(daily, { last: '', streak: 0, plant: 0, wilted: false }, saved ?? {})
+  Object.assign(daily, { last: '', streak: 0, plant: 0, wilted: false, baby: false }, saved ?? {})
   const today = dayOf(now)
   if (daily.last === today) return
   const gap = daily.last ? daysBetween(daily.last, today) : 0
@@ -1174,6 +1696,11 @@ async function loadDaily($: StateDollar, now: number) {
   daily.wilted = gap >= 7
   daily.plant = daily.wilted ? Math.max(1, daily.plant - 2) : Math.min(10, daily.plant + 1)
   daily.last = today
+  // A los 7 días seguidos, el huevo eclosiona (y el bebé se queda para siempre).
+  if (daily.streak >= 7 && !daily.baby) {
+    daily.baby = true
+    hatchedNow = true
+  }
   await $.store.set('diario', daily)
 }
 
@@ -1202,6 +1729,135 @@ async function loadMemory($: StateDollar, now: number) {
   const saved2 = (await $.store.get('accesorios')) as string[] | undefined
   const acc = (Array.isArray(saved2) ? saved2 : []).filter((a): a is Accessory => a === 'sombrero' || a === 'pajarita')
   await update($, flagsAtom, f => ({ ...f, acc, energyAt: f.energyAt || now }))
+  const name = await $.store.get('nombre')
+  petName = typeof name === 'string' ? name : ''
+  const gift = await $.store.get('regalo')
+  giftDay = typeof gift === 'string' ? gift : ''
+  const w = (await $.store.get('semana')) as Record<string, DayStats> | undefined
+  week = w && typeof w === 'object' ? w : {}
+}
+
+/** Lo que va haciendo cada día, para /mascota diario. */
+function dayStats(now: number): DayStats {
+  const key = dayOf(now)
+  week[key] ??= { turns: 0, tools: 0, commands: 0, tests: 0 }
+  return week[key]
+}
+
+async function saveWeek($: StateDollar, now: number) {
+  const keep = new Set(Array.from({ length: 14 }, (_, i) => dayOf(now - i * 86_400_000)))
+  week = Object.fromEntries(Object.entries(week).filter(([k]) => keep.has(k)))
+  await $.store.set('semana', week)
+}
+
+const WEEKDAY = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+
+function diaryText(now: number): string {
+  const lines: string[] = []
+  const total: DayStats = { turns: 0, tools: 0, commands: 0, tests: 0 }
+  for (let i = 6; i >= 0; i--) {
+    const ms = now - i * 86_400_000
+    const d = week[dayOf(ms)]
+    if (!d) continue
+    total.turns += d.turns
+    total.tools += d.tools
+    total.commands += d.commands
+    total.tests += d.tests
+    const date = new Date(ms)
+    lines.push(
+      `${WEEKDAY[date.getDay()]} ${date.getDate()}: ${plural(d.turns, 'respuesta', 'respuestas')} · ${plural(d.tools, 'herramienta', 'herramientas')} · ${plural(d.commands, 'comando', 'comandos')} · ${plural(d.tests, 'test', 'tests')}`,
+    )
+  }
+  const extra = `🔥 ${plural(daily.streak, 'día', 'días')} seguidos · 🪴 planta ${daily.plant}/10${daily.baby ? ' · 🐣 con su bebé' : ''}`
+  if (lines.length === 0) return `📔 Esta semana aún no hay nada apuntado.\n${extra}`
+  return [
+    `📔 Diario de la semana${petName ? ` de ${petName}` : ''}`,
+    ...lines,
+    `En total: ${plural(total.turns, 'respuesta', 'respuestas')}, ${plural(total.tools, 'herramienta', 'herramientas')}, ${plural(total.commands, 'comando', 'comandos')} y ${plural(total.tests, 'test', 'tests')}.`,
+    extra,
+  ].join('\n')
+}
+
+/** Enseña la secuencia de colores, una luz detrás de otra. */
+async function showSequence($: StateDollar, seq: string[]) {
+  await update($, memoryAtom, m => ({ ...m, showing: true, pos: 0 }))
+  let k = 0
+  const step = async () => {
+    if (!(await read($, memoryAtom)).on) return
+    if (k >= seq.length) {
+      await setMood($, 'simon', '')
+      await update($, memoryAtom, m => ({ ...m, showing: false }))
+      return
+    }
+    await setMood($, 'simon', seq[k++] ?? '')
+    $.clock.after(450, async () => {
+      if ((await read($, memoryAtom)).on) await setMood($, 'simon', '')
+      $.clock.after(250, step)
+    })
+  }
+  $.clock.after(900, step)
+}
+
+async function startMemory($: StateDollar) {
+  const saved = await $.store.get('memoria')
+  const best = typeof saved === 'number' ? saved : 0
+  const seq = [pick(SIMON)]
+  await update($, memoryAtom, () => ({ on: true, seq, pos: 0, showing: true, best }))
+  await setMood($, 'simon', '')
+  await showSequence($, seq)
+}
+
+async function pressSimon($: StateDollar, c: string) {
+  const m = await read($, memoryAtom)
+  if (!m.on || m.showing) return
+  await setMood($, 'simon', c)
+  $.clock.after(250, async () => {
+    const x = await read($, memoryAtom)
+    if (x.on && !x.showing) await setMood($, 'simon', '')
+  })
+  if (m.seq[m.pos] === c) {
+    if (m.pos + 1 < m.seq.length) return void (await update($, memoryAtom, x => ({ ...x, pos: x.pos + 1 })))
+    const seq = [...m.seq, pick(SIMON)]
+    await update($, memoryAtom, x => ({ ...x, seq, pos: 0, best: Math.max(x.best, m.seq.length) }))
+    await say($, `¡Bien! Ronda ${seq.length}`, 1500)
+    await showSequence($, seq)
+    return
+  }
+  const rounds = m.seq.length - 1
+  const best = Math.max(m.best, rounds)
+  await update($, memoryAtom, () => ({ ...NO_MEMORY, best }))
+  await $.store.set('memoria', best)
+  $.ui.toast(`🧠 ¡Fallo! Has aguantado ${plural(rounds, 'ronda', 'rondas')} (récord: ${best}).`, { timeoutMs: 6000 })
+  await flash($, 'laugh', 2500)
+}
+
+async function endMemory($: StateDollar) {
+  await update($, memoryAtom, m => ({ ...NO_MEMORY, best: m.best }))
+  await rest($)
+}
+
+/** El regalo del día: confeti, una galleta o un gorro de fiesta durante una hora. */
+async function openGift($: StateDollar) {
+  const now = await $.clock.now()
+  const today = dayOf(now)
+  if (giftDay === today) return
+  giftDay = today
+  await $.store.set('regalo', today)
+  const prize = pick(['confeti', 'galleta', 'gorro'])
+  await flash($, 'gift', 2500)
+  play($, 'boing', 0.4)
+  $.ui.toast(
+    prize === 'confeti' ? '🎁 ¡Confeti!' : prize === 'galleta' ? '🎁 ¡Una galleta!' : '🎁 ¡Un gorro de fiesta para una hora!',
+    { timeoutMs: 5000 },
+  )
+  $.clock.after(2600, async () => {
+    if (prize === 'confeti') await flash($, 'party', 3000)
+    else if (prize === 'galleta') await flash($, 'eat', 3500)
+    else {
+      turn.giftHatUntil = (await $.clock.now()) + 3_600_000
+      await flash($, 'hello', 2500)
+    }
+  })
 }
 
 /** Guarda los contadores y anuncia los logros nuevos. */
@@ -1296,6 +1952,10 @@ async function countTool($: StateDollar, e: { tool: string }, mood: Mood) {
   const edits = /^(Edit|Write|MultiEdit|NotebookEdit)$/.test(e.tool)
   counters.tools += 1
   if (commandOf(e)) counters.commands += 1
+  const today = dayStats(await $.clock.now())
+  today.tools += 1
+  if (commandOf(e)) today.commands += 1
+  if (mood === 'test') today.tests += 1
   if (edits && file) {
     counters.edits += 1
     if (!turn.turnFiles.includes(file)) turn.turnFiles.push(file)
@@ -1327,7 +1987,8 @@ function play($: StateDollar, sound: 'tink' | 'boing' | 'snore' | 'oops', gain =
 }
 
 async function sleep($: StateDollar) {
-  await setMood($, 'sleep')
+  // Sueña con algo (a veces con nada).
+  await setMood($, 'sleep', Math.random() < 0.75 ? pick(DREAMS) : '')
   play($, 'snore', 0.3)
 }
 
@@ -1344,7 +2005,12 @@ async function rest($: StateDollar, since?: number) {
     if (!(await isCurrent($, w))) return
     if ((await $.clock.now()) - start >= SLEEP_AFTER_MS) return void (await sleep($))
     // De noche, a veces se pone a pinchar.
-    const variant = pick(isNight(await $.clock.now()) ? ['yoyo', 'gum', 'book', 'dj', 'dj'] : ['yoyo', 'gum', 'book'])
+    const now = await $.clock.now()
+    const variant = pick([
+      ...BORED_DAY,
+      ...(isNight(now) ? ['dj', 'dj', 'dj', 'dj'] : []),
+      ...(now < turn.catUntil ? ['yarn', 'yarn', 'yarn'] : []),
+    ])
     const b = await setMood($, 'bored', variant)
     $.clock.after(7_000, async () => {
       if (await isCurrent($, b)) await rest($, start)
@@ -1398,6 +2064,14 @@ async function look$($: StateDollar, birthday: string) {
   if (mood === 'emoji') wear.big = tool
   if (mood === 'coin') wear.coin = tool
   if (mood === 'dice') wear.dice = tool.split('+').map(n => parseInt(n, 10) || 1)
+  wear.pieces = turn.turnFiles.length
+  wear.move = mood === 'boogie' ? tool : ''
+  wear.simon = mood === 'simon' ? tool : ''
+  wear.flips = mood === 'flip' ? tool : ''
+  wear.dream = mood === 'sleep' ? tool : ''
+  wear.baby = !!daily.baby
+  wear.gift = giftDay !== dayOf(now)
+  wear.giftHat = now < turn.giftHatUntil
   const shown: Mood = lazy && (mood === 'wait' || mood === 'sleep' || mood === 'bored') ? 'hammock' : mood
   let label =
     shown === 'bored'
@@ -1414,6 +2088,9 @@ async function look$($: StateDollar, birthday: string) {
   if (wear.bubble) label += ` · 💬 «${wear.bubble}»`
   if (shown === 'wait' && daily.streak >= 2) label += ` · 🔥 ${daily.streak} días seguidos`
   if (shown === 'wait' && daily.wilted) label += ' · 🥀 la planta te echaba de menos'
+  if (shown === 'sleep' && wear.dream) label += ` · sueña con ${wear.dream}`
+  if (wear.baby && (shown === 'wait' || shown === 'sleep')) label += ' · 🐣 con su bebé'
+  if (petName && shown === 'wait') label = `${petName} · ${label}`
   return { shown, label, ctx }
 }
 
@@ -1440,7 +2117,7 @@ export const register: Register = (on, options) => {
     await $.command.register({
       name: 'mascota',
       description:
-        'La mascota: juega · dados · moneda · adivina · foto · galleta · mimar · sombrero, pajarita o nada · logros; sin nada abre su panel',
+        'La mascota: juega · memoria · dados · moneda · adivina · baila · chiste · nombre · diario · foto · galleta · mimar · sombrero, pajarita o nada · logros; sin nada abre su panel',
     })
     void $.ui.close({ id: PANE })
     const now = await $.clock.now()
@@ -1454,11 +2131,61 @@ export const register: Register = (on, options) => {
       await flash($, 'friends', 5000)
       await say($, '¡Feliz cumpleaños!', 6000)
     }
+    // Una semana seguida: eclosiona el huevo.
+    if (hatchedNow) {
+      hatchedNow = false
+      await flash($, 'hatch', 5000)
+      await say($, '¡Ha nacido un bebé!', 6000)
+      $.ui.toast('🐣 ¡7 días seguidos! Del huevo ha salido una mascota bebé.', { timeoutMs: 8000 })
+    }
     return next(e)
   })
 
   on('command.run', { command: 'mascota' }, async ($, e) => {
     const arg = e.args.trim().toLowerCase()
+    if (/^donde|^dónde|^pantalla/.test(arg)) {
+      const list = await $.session.surfaces()
+      return { text: `📱 Se dibuja en: ${list.length ? list.join(', ') : 'ninguna pantalla'}.` }
+    }
+    if (/^nombre|^name|^llamate|^llámate/.test(arg)) {
+      const raw = e.args.trim().replace(/^\S+\s*/, '')
+      const name = raw.replace(/[<>&"{}\\]/g, '').slice(0, 20).trim()
+      if (!name) return { text: petName ? `🏷️ Se llama ${petName}. Para cambiarlo: /mascota nombre Pepito` : '🏷️ Aún no tiene nombre: /mascota nombre Pepito' }
+      petName = name
+      await $.store.set('nombre', name)
+      await flash($, 'hello', 3000)
+      await say($, `¡Me llamo ${name}!`)
+      return { text: `🏷️ ¡Ahora se llama ${name}!` }
+    }
+    if (/^baila|^dance|^baile/.test(arg)) {
+      const move = pick(MOVES)
+      if (move === 'clásico') await flash($, 'dance', 4500)
+      else await flash($, 'boogie', 4500, move)
+      play($, 'boing', 0.4)
+      return { text: `💃 ¡A bailar! Hoy toca: ${move}.` }
+    }
+    if (/^chiste|^joke/.test(arg)) {
+      const [q, a] = pick(JOKES)
+      await flash($, 'joke', 8500)
+      await say($, q, 4200)
+      $.clock.after(4300, async () => {
+        await say($, a, 4200)
+      })
+      return { text: `🎤 ${q}\n…${a} 🥁` }
+    }
+    if (/^diario|^semana|^resumen/.test(arg)) {
+      await flash($, 'plan', 3000)
+      return { text: diaryText(await $.clock.now()) }
+    }
+    if (/^memoria|^simon/.test(arg)) {
+      await startMemory($)
+      return { text: '🧠 Memoria: fíjate en las luces y repítelas con los botones encima de la caja de escritura.' }
+    }
+    if (/^regalo|^gift/.test(arg)) {
+      if (giftDay === dayOf(await $.clock.now())) return { text: '🎁 El regalo de hoy ya está abierto. ¡Mañana habrá otro!' }
+      await openGift($)
+      return { text: '🎁 ¡Regalo abierto!' }
+    }
     if (/^galleta|^cookie|^comida/.test(arg)) {
       await flash($, 'eat', 4000)
       await say($, '¡Ñam ñam!')
@@ -1528,7 +2255,7 @@ export const register: Register = (on, options) => {
     }
     await $.ui.open({ id: PANE, title: TITLE })
     return {
-      text: 'Panel de la mascota abierto. Prueba también: /mascota juega, dados, moneda, adivina, foto, galleta, mimar, sombrero, pajarita o logros.',
+      text: 'Panel de la mascota abierto. Prueba también: /mascota juega, memoria, dados, moneda, adivina, baila, chiste, nombre, diario, regalo, foto, galleta, mimar, sombrero, pajarita o logros.',
     }
   })
 
@@ -1546,12 +2273,18 @@ export const register: Register = (on, options) => {
     else if (COFFEE_PROMPT.test(text)) await recharge($, 'coffee')
     else if (emojis.length >= 3) await flash($, 'emoji', 3000, emojis[0] ?? '')
     else if (LAUGH.test(text)) await flash($, 'laugh', 3500)
-    else if (ANGRY.test(text) || isShouting(text)) await flash($, 'sorry', 3500)
-    else if (HELLO.test(text)) await flash($, 'hello', 3000)
-    else if (THANKS.test(text)) {
+    else if (ANGRY.test(text)) await flash($, 'sorry', 3500)
+    else if (isShouting(text)) await flash($, 'ears', 3000)
+    else if (LOVE.test(text)) await flash($, 'love', 4000)
+    else if (SLEEPY.test(text)) await flash($, 'sleepy', 3500)
+    else if (SING.test(text)) await flash($, 'sing', 4000)
+    else if (HELLO.test(text)) {
+      await flash($, 'hello', 3000)
+      if (petName) await say($, `¡Hola! Soy ${petName}`, 3000)
+    } else if (THANKS.test(text)) {
       await flash($, 'dance', 4000)
       play($, 'boing', 0.4)
-    }
+    } else if (QUESTION.test(text)) await flash($, 'hand', 2500)
     return next(e)
   })
 
@@ -1561,6 +2294,8 @@ export const register: Register = (on, options) => {
       turn.readRun = 0
       turn.turnFiles = []
       turn.saidRefactor = false
+      turn.searches = 0
+      turn.sneezed = false
       const started = (turn.startedAt = await $.clock.now())
       // Turno largo: al minuto se pone la cinta y suda.
       $.clock.after(60_000, () => {
@@ -1579,12 +2314,25 @@ export const register: Register = (on, options) => {
     let mood: Mood = isDeleting(e) ? 'scared' : moodForCall(e)
     turn.readRun = mood === 'search' ? turn.readRun + 1 : 0
     let tool: string = e.tool
+    if (mood === 'search') turn.searches += 1
     if (mood === 'search' && turn.readRun >= 5) {
       mood = 'papers'
       tool = `${turn.readRun} archivos seguidos`
     }
+    turn.sameRun = e.tool === turn.sameTool ? turn.sameRun + 1 : 1
+    turn.sameTool = e.tool
     if (mood === 'hammer') play($, 'tink')
     await countTool($, e, mood).catch(() => {})
+    // Varios archivos en el turno: va encajando las piezas del puzzle.
+    if (mood === 'hammer' && turn.turnFiles.length >= 2) {
+      mood = 'puzzle'
+      tool = plural(turn.turnFiles.length, 'archivo', 'archivos')
+    }
+    // La misma herramienta una y otra vez: a la rueda del hámster.
+    if (turn.sameRun >= 6 && ['hammer', 'search', 'papers', 'axe', 'web', 'puzzle', 'antenna'].includes(mood)) {
+      mood = 'hamster'
+      tool = `${turn.sameRun} × ${e.tool}`
+    }
     let s = await setMood($, mood, tool)
     // Un comando que tarda: saca el reloj de arena.
     if (commandOf(e)) {
@@ -1596,13 +2344,18 @@ export const register: Register = (on, options) => {
     const failed = ran.deny === undefined && ran.isError === true
     if (failed) {
       turn.streak = 0
+      turn.failRun += 1
       play($, 'oops', 0.4)
-    } else turn.streak += 1
+    } else {
+      turn.streak += 1
+      turn.failRun = 0
+    }
     // Un archivo enorme: se le doblan las patas.
     const lines = /"totalLines":(\d+)/.exec(e.tool === 'Read' && !failed ? JSON.stringify(ran.result ?? '') : '')
     const heavy = Number(lines?.[1] ?? 0) > 1500
     if (mood === 'test') {
-      await flash($, failed ? 'testfail' : 'testok', 2500, e.tool)
+      // Si antes fallaban, saca el gusanito de la pantalla y lo lanza fuera.
+      await flash($, failed ? 'testfail' : turn.lastTestFailed ? 'worm' : 'testok', 3000, e.tool)
       if (failed) counters.green = 0
       else {
         play($, 'boing', 0.4)
@@ -1615,11 +2368,16 @@ export const register: Register = (on, options) => {
       }
       turn.lastTestFailed = failed
     } else if (failed) {
-      await flash($, turn.lastFail === e.tool ? 'confused' : 'dizzy', 2000, e.tool)
+      if (turn.failRun >= 3) await flash($, 'fire', 2500, `${turn.failRun} fallos seguidos`)
+      else await flash($, turn.lastFail === e.tool ? 'confused' : 'dizzy', 2000, e.tool)
       if (Math.random() < 0.3) await say($, pick(['Eso no lo vi venir', 'Vaya…', 'Otra vez será']))
     } else if (heavy) await flash($, 'heavy', 2500, `${lines?.[1]} líneas`)
     else if (mood === 'travel') await flash($, 'back', 2500, e.tool)
-    else if (await isCurrent($, s)) await setMood($, 'think')
+    else if (turn.searches >= 12 && !turn.sneezed) {
+      // Tanto archivo viejo levanta polvo.
+      turn.sneezed = true
+      await flash($, 'sneeze', 2000)
+    } else if (await isCurrent($, s)) await setMood($, 'think')
     turn.lastFail = failed ? e.tool : ''
     if (turn.turnFiles.length >= 5 && !turn.saidRefactor) {
       turn.saidRefactor = true
@@ -1656,10 +2414,13 @@ export const register: Register = (on, options) => {
     const done = await next(e)
     if (e.agentId) return done
     turn.working = false
+    const fixedBug = turn.debug && turn.turnFiles.length > 0
     turn.debug = false
     await readContext($).catch(() => {})
     const now = await $.clock.now()
     await update($, statsAtom, st => ({ ...st, turns: st.turns + 1 }))
+    dayStats(now).turns += 1
+    await saveWeek($, now).catch(() => {})
     // Sesión larga: una vez, avisa de que hay foto del día.
     const st = await read($, statsAtom)
     if (!st.toasted && st.startedAt && now - st.startedAt > 60 * 60_000 && st.tools >= 30) {
@@ -1686,11 +2447,26 @@ export const register: Register = (on, options) => {
         wear.nightcap = true
         $.ui.invalidate('ui.render')
       })
+    } else if (fixedBug) {
+      // Arreglado un fallo: saca el gusanito y lo lanza fuera.
+      counters.bugs += 1
+      await flash($, 'worm', 3000)
+      play($, 'boing', 0.4)
+      await say($, '¡Bug fuera!')
+      await checkAchievements($).catch(() => {})
+    } else if (st.turns > 0 && st.turns % 100 === 0) {
+      // Cada 100 respuestas en la sesión: voltereta.
+      await flash($, 'flip', 3500, `${st.turns} respuestas`)
+      play($, 'boing', 0.4)
+      await say($, `¡${st.turns} respuestas!`)
+    } else if (now - turn.startedAt > 120_000) {
+      // Turno largo: a estirar.
+      await flash($, 'yoga', 4000)
+      await say($, '¡Uf, lo logramos!')
     } else {
       await flash($, 'party', 3000)
       play($, 'boing', 0.4)
-      if (now - turn.startedAt > 120_000) await say($, '¡Uf, lo logramos!')
-      else if (Math.random() < 0.2) await say($, pick(PARTY_LINES))
+      if (Math.random() < 0.2) await say($, pick(PARTY_LINES))
     }
     return done
   })
@@ -1725,6 +2501,28 @@ export const register: Register = (on, options) => {
         </Text>
       </Box>
     ) : null
+    // Memoria: un botón por color, mientras no esté enseñando la secuencia.
+    const memory = await read($, memoryAtom)
+    const simon = memory.on ? (
+      <Box flexDirection="row" alignItems="center">
+        {SIMON.map(c => (
+          <Button key={`simon-${c}`} label={SIMON_ICON[c] ?? c} onPress={() => pressSimon($, c)} />
+        ))}
+        <Button key="simon-salir" label="Salir" role="dismiss" onPress={() => endMemory($)} />
+        <Text dimColor>
+          {' '}
+          {memory.showing ? '👀 Mira…' : `Tu turno (${memory.pos}/${memory.seq.length})`} · ronda {memory.seq.length}
+          {memory.best ? ` · récord ${memory.best}` : ''}
+        </Text>
+      </Box>
+    ) : null
+    // El regalo del día, sin abrir.
+    const gift =
+      wear.gift && !memory.on && !game.on ? (
+        <Box flexDirection="row">
+          <Button key="gift" label="🎁 Abrir el regalo de hoy" onPress={() => openGift($)} />
+        </Box>
+      ) : null
     if ('Svg' in els) {
       const { Svg } = els
       return (
@@ -1734,6 +2532,8 @@ export const register: Register = (on, options) => {
             <Text dimColor> {label}</Text>
           </Box>
           {board}
+          {simon}
+          {gift}
         </Box>
       )
     }
@@ -1744,6 +2544,8 @@ export const register: Register = (on, options) => {
           <Text dimColor>{label}</Text>
         </Box>
         {board}
+        {simon}
+        {gift}
       </Box>
     )
   })

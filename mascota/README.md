@@ -7,6 +7,14 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 | Cuándo | Animación |
 | --- | --- |
 | Edita o escribe archivos | 🔨 Martillea un clavo (con un *tink*) |
+| Edita varios archivos en el mismo turno | 🧩 Va encajando piezas de un puzzle, una por archivo |
+| Usa la misma herramienta 6 o más veces seguidas | 🐹 Corre en una rueda de hámster |
+| Usa un servicio conectado (Gmail, Drive…) | 📡 Le sale una antena con ondas |
+| Hojas de cálculo o datos (`.csv`, `.xlsx`, pandas…) | 🧮 Mueve las bolitas de un ábaco |
+| Cambia de carpeta o de proyecto | 🗺️ Despliega un mapa y marca una X |
+| Fallan 3 herramientas seguidas | 🧯 Apaga un fuego con un extintor |
+| Muchas búsquedas en un turno | 🤧 Estornuda por el polvo de los archivos viejos |
+| Arregla un bug (un test vuelve a verde, o termina un turno que empezó con "error", "bug"…) | 🐛 Saca un gusanito de la pantalla y lo lanza fuera |
 | Edita HTML, CSS, SVG o crea un artifact | 🎨 Pinta en un caballete |
 | Lee o busca | 🔍 Pasa una lupa |
 | Lee o busca 5 o más archivos seguidos | 🗂️ Se va enterrando en una montaña de papeles |
@@ -38,6 +46,13 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 | Cuándo | Animación |
 | --- | --- |
 | Termina | 🎉 Salta con confeti |
+| Termina un turno de más de 2 minutos | 🧘 Estira y hace yoga |
+| Cada 100 respuestas en una sesión | 🤸 Da una voltereta |
+| "te quiero", "eres genial", "qué crack"… | ❤️ Se pone roja y le salen corazones |
+| "qué sueño", "estoy cansado"… | 🥱 Bosteza contigo |
+| Escribes en mayúsculas sin enfadarte | 🙉 Se tapa los oídos |
+| "la la la" o una nota musical | 🎤 Canta contigo |
+| Tu mensaje termina en "?" | ✋ Levanta la mano como en clase |
 | Lo interrumpes | 🛑 Frena en seco y se cae |
 | Escribes "gracias" | 💃 Baila con notas musicales |
 | Te ríes ("jajaja", "xD") | 😂 Se parte de risa rodando |
@@ -53,13 +68,19 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 | Después de `/compact` | 💨 Se desinfla con un *pfff* |
 | `vago-mode on` | 🏖️ Espera y duerme en una hamaca (hasta `vago-mode off`) |
 | Esperando | 🐾 Pasea de un lado a otro de la franja |
-| Un rato esperando | 🎲 Se entretiene: yoyó, pompas de chicle o un libro (de noche, a veces pincha como DJ con luces neón) |
-| 2 minutos sin actividad | 😴 Se duerme |
+| Un rato esperando | 🎲 Se entretiene: yoyó, pompas de chicle, un libro, persigue una mariposa, le da hipo, mira pasar un caracol, riega su planta, juega al escondite, infla un globo que se le escapa, se sacude una hoja de la cabeza o dibuja con tiza (de noche, a veces pincha como DJ con luces neón; con el gato de visita, juegan con un ovillo) |
+| 2 minutos sin actividad | 😴 Se duerme y sueña con algo (una galleta, el gato, un bug…) |
 
 ## Comandos
 
 - `/mascota juega`: piedra, papel o tijera con botones encima de la caja de escritura, con marcador.
 - `/mascota foto`: la foto del día, con la mascota posando y las cifras de la sesión (tiempo, respuestas, herramientas, comandos, archivos tocados y tests). Si la sesión pasa de una hora y 30 herramientas, te lo recuerda una vez.
+- `/mascota memoria`: enseña una secuencia de luces de colores y la repites con botones; cada ronda, una más. Guarda tu récord.
+- `/mascota baila`: un baile distinto cada vez (robot, giro, twist, moonwalk…).
+- `/mascota chiste`: un chiste de programadores en su bocadillo.
+- `/mascota nombre Pepito`: le pones nombre; lo dice al saludar.
+- `/mascota diario`: el resumen de la semana (respuestas, herramientas, comandos y tests por día).
+- `/mascota regalo`: abre el regalo del día (también hay un botón encima de la caja de escritura).
 - `/mascota dados`: tira dos dados.
 - `/mascota moneda`: cara o cruz.
 - `/mascota adivina`: piensa un número del 1 al 10; adivínalo en 3 intentos con `/mascota adivina 7`.
@@ -73,6 +94,10 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 
 - 🔥 Racha: cuenta los días seguidos que la usas y lo lleva en una llamita.
 - 🪴 Planta: una maceta a su lado que crece un poco cada día de uso (a los 10 días, flor) y se mustia si pasas una semana sin venir.
+- 🥚 Huevo: con la racha aparece un huevo que se agrieta un poco cada día; a los 7 días seguidos eclosiona y sale una mascota bebé que la sigue para siempre.
+- 🎁 Regalo: una vez al día aparece una caja; al abrirla sale confeti, una galleta o un gorro de fiesta durante una hora.
+- 🌙 De noche, la franja se oscurece con luna y estrellas que parpadean.
+- 🏃 Si pasas el ratón por la franja mientras pasea, va hacia ese lado.
 - 🔋 Pila: tras 4 horas seguidas de uso se le ve la pila baja. Un café o `/mascota mimar` la recargan.
 - 🏅 Logros para siempre: 100 comandos, 1000 herramientas, 50 archivos editados, 10 tests en verde seguidos, 10 bugs cazados y una semana juntos.
 - 🎉 Amigos: con cada logro, en tu cumpleaños o si aciertas su número, vienen mascotas de colores a celebrarlo.

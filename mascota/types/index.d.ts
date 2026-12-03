@@ -10,6 +10,9 @@ export type Mood =
   | 'vault' | 'rocket' | 'sweep' | 'heavy' | 'cinema'
   | 'eat' | 'pet' | 'coffee'
   | 'emoji' | 'dice' | 'coin' | 'guess' | 'wakeup' | 'money' | 'friends'
+  | 'puzzle' | 'worm' | 'hamster' | 'antenna' | 'fire' | 'map' | 'abacus'
+  | 'love' | 'sleepy' | 'ears' | 'hand' | 'sing' | 'sneeze' | 'flip' | 'hatch'
+  | 'boogie' | 'joke' | 'simon' | 'yoga' | 'gift'
 
 export type MascotState = { mood: Mood; tool: string; seq: number }
 
@@ -36,6 +39,9 @@ export type Stats = {
 export type Hand = 'piedra' | 'papel' | 'tijera'
 export type Game = { on: boolean; you: Hand | ''; me: Hand | ''; result: string; wins: number; losses: number; ties: number }
 
+/** El juego de memoria: la secuencia de colores, por dónde vas y tu récord. */
+export type Memory = { on: boolean; seq: string[]; pos: number; showing: boolean; best: number }
+
 declare module 'claude-code' {
   interface PluginState {
     mascota: {
@@ -44,6 +50,7 @@ declare module 'claude-code' {
       stats: Shaped<Stats>
       game: Shaped<Game>
       achievements: Shaped<string[]>
+      memory: Shaped<Memory>
     }
   }
 }
