@@ -235,8 +235,37 @@ const DK = '#1f1f1f'
 
 const CSS = `
 rect{shape-rendering:crispEdges}
-.bob{animation:bob 1.6s ease-in-out infinite}
-.blink{animation:blink 4s infinite;transform-origin:100px 68px}
+.bob{animation:bob 1.6s ease-in-out infinite;transform-origin:100px 116px}
+.blink{animation:blink 5s infinite;transform-origin:100px 68px}
+.idle{animation:idle 9s ease-in-out infinite}
+.shadow{animation:shadow 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.shjump{animation:shjump .9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.walk .bob{animation:walkbob .36s ease-in-out infinite}
+.wdust{animation:wdust .72s ease-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}
+.wd2{animation-delay:.36s}
+.ring{animation:ring .7s ease-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}
+.chip{animation:chip .7s ease-out infinite;opacity:0}
+.glow{animation:glow 2s ease-in-out infinite}
+.floaty{animation:floaty 2.6s ease-in-out infinite}
+.glint{animation:glint 2.4s ease-in-out infinite}
+.snot{animation:snot 3s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+.trail{animation:trail 1.6s ease-in infinite;opacity:0}
+.conf2{animation:fall2 2.1s linear infinite;transform-box:fill-box;transform-origin:center}
+.stream{animation:stream 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:top center}
+@keyframes idle{0%,30%,100%{transform:translate(0,0)}34%,46%{transform:translate(-3px,0)}50%,62%{transform:translate(3px,-1px)}66%{transform:translate(0,0)}}
+@keyframes shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.9);opacity:.8}}
+@keyframes shjump{0%,12%,72%,100%{transform:scaleX(1.06);opacity:1}40%{transform:scaleX(.6);opacity:.45}}
+@keyframes walkbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2px) rotate(-1.5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2px) rotate(1.5deg)}}
+@keyframes wdust{0%{transform:translate(0,0) scale(.3);opacity:.7}100%{transform:translate(-10px,-6px) scale(1.4);opacity:0}}
+@keyframes ring{0%,50%{transform:scale(.2);opacity:0}55%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}
+@keyframes chip{0%,52%{transform:translate(0,0);opacity:0}56%{opacity:1}100%{transform:translate(var(--dx),-16px);opacity:0}}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:.7}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes glint{0%,60%{transform:translateX(-14px);opacity:0}70%{opacity:.9}90%,100%{transform:translateX(14px);opacity:0}}
+@keyframes snot{0%,100%{transform:scale(.3)}50%{transform:scale(1)}}
+@keyframes trail{0%,20%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:.8}80%{transform:translateY(-80px) scale(1.4);opacity:0}100%{opacity:0}}
+@keyframes fall2{0%{transform:translate(0,-20px) rotate(0) scaleX(1);opacity:1}25%{transform:translate(8px,15px) rotate(90deg) scaleX(.3)}50%{transform:translate(-6px,55px) rotate(180deg) scaleX(1)}75%{transform:translate(7px,95px) rotate(270deg) scaleX(.3)}100%{transform:translate(0,140px) rotate(360deg) scaleX(1);opacity:0}}
+@keyframes stream{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .breathe{animation:breathe 3s ease-in-out infinite;transform-origin:100px 116px}
 .z{animation:zz 3s linear infinite;font:bold 14px sans-serif;fill:#8a8fa0;opacity:0}
 .z2{animation-delay:1s}.z3{animation-delay:2s}
@@ -252,13 +281,15 @@ rect{shape-rendering:crispEdges}
 .mini1{animation:hop .8s ease-in-out infinite}
 .mini2{animation:hop .8s .4s ease-in-out infinite}
 .d1{animation:dot 1.2s infinite}.d2{animation:dot 1.2s .2s infinite}.d3{animation:dot 1.2s .4s infinite}
-.jump{animation:hop .9s ease-in-out infinite}
+.jump{animation:jumpsq .9s ease-in-out infinite;transform-origin:100px 116px}
 .conf{animation:fall 1.8s linear infinite;transform-box:fill-box;transform-origin:center}
 .shake{animation:shake .25s infinite}
 .orbit{animation:orbit 1.2s linear infinite;transform-origin:100px 38px}
 .wave{animation:wave 1s ease-in-out infinite;transform-origin:147px 80px}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(.985,1.02)}}
+@keyframes bob0{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes jumpsq{0%,100%{transform:translateY(0) scale(1.1,.88)}12%{transform:translateY(0) scale(1,1)}24%{transform:translateY(-14px) scale(.92,1.1)}40%{transform:translateY(-22px) scale(1,1)}60%{transform:translateY(-8px) scale(.94,1.07)}72%{transform:translateY(0) scale(1.12,.86)}86%{transform:translateY(0) scale(.98,1.03)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}92%{transform:scaleY(.1)}94%{transform:scaleY(1)}}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.94)}}
 @keyframes zz{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(16px,-32px)}}
 @keyframes swing{0%{transform:rotate(-25deg)}55%{transform:rotate(78deg)}65%{transform:rotate(72deg)}100%{transform:rotate(-25deg)}}
@@ -344,7 +375,7 @@ svg:active .root{transform:translateY(-14px)}
 .sand{animation:sand 2s linear infinite;transform-box:fill-box;transform-origin:center bottom}
 .flip{animation:flip 4s ease-in-out infinite;transform-origin:172px 84px}
 .tilt{animation:tilt 2s ease-in-out infinite;transform-origin:100px 116px}
-.sign{animation:bob 1s ease-in-out infinite}
+.sign{animation:bob0 1s ease-in-out infinite}
 .shrink{animation:shrink 2s ease-in-out infinite;transform-origin:100px 116px}
 .roll{animation:roll 1.2s linear infinite;transform-origin:100px 83px}
 .ja{animation:dot .4s steps(1) infinite;font:bold 14px sans-serif;fill:#e86a92}
@@ -391,7 +422,7 @@ svg:active .root{transform:translateY(-14px)}
 .wiggle{animation:sway 1s ease-in-out infinite;transform-origin:100px 116px}
 .yawn{animation:yawn 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .lowbat{animation:dot 1s steps(1) infinite}
-.groove{animation:bob .5s ease-in-out infinite}
+.groove{animation:bob .5s ease-in-out infinite;transform-origin:100px 116px}
 .beamA{animation:beam 1s steps(1) infinite}.beamB{animation:beam 1s .5s steps(1) infinite}
 .disc{animation:orbit 1s linear infinite;transform-box:fill-box;transform-origin:center}
 .bubble{animation:pop 4s forwards;transform-box:fill-box;transform-origin:left bottom}
@@ -489,12 +520,18 @@ svg:active .root{transform:translateY(-14px)}
 `
 
 const EYES = {
-  open: `<g class="blink"><rect x="78" y="60" width="8" height="16" fill="${DK}"/><rect x="114" y="60" width="8" height="16" fill="${DK}"/></g>`,
+  open:
+    `<g class="blink"><rect x="78" y="60" width="8" height="16" fill="${DK}"/><rect x="114" y="60" width="8" height="16" fill="${DK}"/>` +
+    `<rect x="79" y="61" width="3" height="4" fill="#fff" opacity=".9"/><rect x="115" y="61" width="3" height="4" fill="#fff" opacity=".9"/>` +
+    `<rect x="83" y="71" width="2" height="2" fill="#fff" opacity=".5"/><rect x="119" y="71" width="2" height="2" fill="#fff" opacity=".5"/></g>`,
   closed: `<rect x="76" y="70" width="12" height="3" fill="${DK}"/><rect x="112" y="70" width="12" height="3" fill="${DK}"/>`,
   happy: `<polyline points="76,72 82,63 88,72" stroke="${DK}" stroke-width="4" fill="none"/><polyline points="112,72 118,63 124,72" stroke="${DK}" stroke-width="4" fill="none"/>`,
   cross: `<g stroke="${DK}" stroke-width="3"><line x1="76" y1="62" x2="88" y2="74"/><line x1="88" y1="62" x2="76" y2="74"/><line x1="112" y1="62" x2="124" y2="74"/><line x1="124" y1="62" x2="112" y2="74"/></g>`,
   wide: `<rect x="74" y="56" width="16" height="22" fill="#fff"/><rect x="78" y="62" width="8" height="10" fill="${DK}"/><rect x="110" y="56" width="16" height="22" fill="#fff"/><rect x="114" y="62" width="8" height="10" fill="${DK}"/>`,
-  puppy: `<rect x="74" y="58" width="14" height="18" fill="${DK}"/><rect x="76" y="60" width="5" height="5" fill="#fff"/><rect x="112" y="58" width="14" height="18" fill="${DK}"/><rect x="114" y="60" width="5" height="5" fill="#fff"/>`,
+  puppy:
+    `<rect x="74" y="58" width="14" height="18" fill="${DK}"/><rect x="76" y="60" width="5" height="5" fill="#fff"/><rect x="112" y="58" width="14" height="18" fill="${DK}"/><rect x="114" y="60" width="5" height="5" fill="#fff"/>` +
+    `<rect x="83" y="69" width="3" height="3" fill="#fff" opacity=".6"/><rect x="121" y="69" width="3" height="3" fill="#fff" opacity=".6"/>` +
+    `<rect x="74" y="76" width="14" height="2" fill="#7cc4f0" opacity=".8"/><rect x="112" y="76" width="14" height="2" fill="#7cc4f0" opacity=".8"/>`,
 }
 // Gafas de sol de noche: sustituyen a los ojos abiertos.
 const GLASSES =
@@ -506,7 +543,8 @@ let night = false
 const look = (dx: number, dy = 0, cls = '') =>
   `<g transform="translate(${dx},${dy})"><g class="${cls}">${EYES.open}</g></g>`
 
-const leg = (x: number) => `<rect x="${x}" y="100" width="8" height="16" fill="${OR}"/>`
+const leg = (x: number) =>
+  `<rect x="${x - 1}" y="100" width="10" height="17" fill="#000" opacity=".2"/><rect x="${x}" y="100" width="8" height="16" fill="${OR}"/>`
 // Dos pares de patas, para que al pasear se alternen.
 const LEGS = `<g class="legA">${leg(66) + leg(110)}</g><g class="legB">${leg(82) + leg(126)}</g>`
 
@@ -665,10 +703,16 @@ function creature({ eyes = EYES.open, armL = '', armR = '', armsUp = false, hat 
   const y = armsUp ? 46 : 66
   return (
     LEGS +
+    // Contorno oscuro, cuerpo con brillo arriba y sombra abajo (lo añade bevel), tripita y pelusa.
+    `<rect x="58" y="48" width="84" height="54" fill="#000" opacity=".22"/>` +
     `<rect x="60" y="50" width="80" height="50" fill="${OR}"/>` +
-    `<g class="${armL}"><rect x="46" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
-    `<g class="${armR}"><rect x="140" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
-    eyesFor(eyes) +
+    `<rect x="78" y="86" width="44" height="10" fill="#fff" opacity=".13"/><rect x="82" y="84" width="36" height="2" fill="#fff" opacity=".1"/>` +
+    `<rect x="66" y="55" width="8" height="3" fill="#fff" opacity=".45"/><rect x="66" y="58" width="3" height="3" fill="#fff" opacity=".35"/>` +
+    `<rect x="96" y="46" width="3" height="4" fill="${OR}"/><rect x="100" y="44" width="3" height="6" fill="${OR}"/><rect x="104" y="47" width="3" height="3" fill="${OR}"/>` +
+    `<g class="${armL}"><rect x="44" y="${y - 2}" width="16" height="18" fill="#000" opacity=".2"/><rect x="46" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
+    `<g class="${armR}"><rect x="140" y="${y - 2}" width="16" height="18" fill="#000" opacity=".2"/><rect x="140" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
+    (eyes === EYES.open ? `<g class="idle">${eyesFor(eyes)}</g>` : eyesFor(eyes)) +
+    `<rect x="66" y="80" width="7" height="3" fill="#ff8fa3" opacity=".45"/><rect x="127" y="80" width="7" height="3" fill="#ff8fa3" opacity=".45"/>` +
     BLUSH +
     (wear.yawn && eyes === EYES.open ? YAWN : '') +
     (wear.tired ? HEADBAND : '') +
@@ -699,7 +743,42 @@ function eyesFor(eyes: string) {
   return eyes
 }
 
-const SHADOW = `<ellipse cx="100" cy="120" rx="44" ry="5" fill="rgba(0,0,0,.18)"/>`
+const SHADOW =
+  `<g class="shadow"><ellipse cx="100" cy="120" rx="46" ry="5.5" fill="rgba(0,0,0,.1)"/><ellipse cx="100" cy="120" rx="34" ry="3.5" fill="rgba(0,0,0,.14)"/></g>`
+
+/**
+ * Relieve de pixel-art para todo lo que es un rectángulo o círculo liso: brillo arriba
+ * y a la izquierda, sombra abajo. Solo toca las piezas sin clase, borde ni opacidad.
+ */
+const RECT = /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="(#[0-9a-fA-F]{3,6}|currentColor)"\/>/g
+const CIRCLE = /<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="(#[0-9a-fA-F]{3,6})"\/>/g
+const FLAT = new Set([DK, '#111', '#fff', '#ffffff', '#fafafa'])
+function bevel(src: string): string {
+  return src
+    .replace(RECT, (m, xs: string, ys: string, ws: string, hs: string, fill: string) => {
+      const [x, y, w, hh] = [+xs, +ys, +ws, +hs]
+      if (w < 8 || hh < 8 || FLAT.has(fill)) return m
+      const top = Math.min(4, Math.max(2, Math.round(hh * 0.12)))
+      const side = Math.min(3, Math.max(2, Math.round(w * 0.1)))
+      const bot = Math.min(6, Math.max(2, Math.round(hh * 0.14)))
+      return (
+        m +
+        `<rect x="${x}" y="${y}" width="${w}" height="${top}" fill="#fff" opacity=".28"/>` +
+        `<rect x="${x}" y="${y + top}" width="${side}" height="${hh - top - bot}" fill="#fff" opacity=".14"/>` +
+        `<rect x="${x}" y="${y + hh - bot}" width="${w}" height="${bot}" fill="#000" opacity=".16"/>` +
+        `<rect x="${x + w - side}" y="${y + top}" width="${side}" height="${hh - top - bot}" fill="#000" opacity=".08"/>`
+      )
+    })
+    .replace(CIRCLE, (m, cxs: string, cys: string, rs: string, fill: string) => {
+      const [cx, cy, r] = [+cxs, +cys, +rs]
+      if (r < 5 || FLAT.has(fill)) return m
+      return (
+        m +
+        `<circle cx="${cx + r * 0.15}" cy="${cy + r * 0.15}" r="${(r * 0.85).toFixed(1)}" fill="none" stroke="#000" stroke-width="${(r * 0.3).toFixed(1)}" opacity=".1" stroke-dasharray="${(r * 1.6).toFixed(1)} ${(r * 4).toFixed(1)}" transform="rotate(10 ${cx} ${cy})"/>` +
+        `<circle cx="${(cx - r * 0.35).toFixed(1)}" cy="${(cy - r * 0.38).toFixed(1)}" r="${(r * 0.26).toFixed(1)}" fill="#fff" opacity=".5"/>`
+      )
+    })
+}
 const MINI_DEF = `<defs><g id="cl">${creature({})}</g></defs>`
 
 function scene(mood: Mood): string {
@@ -707,7 +786,8 @@ function scene(mood: Mood): string {
     case 'sleep':
       return (
         SHADOW +
-        `<g class="breathe">${creature({ eyes: EYES.closed })}</g>` +
+        `<g class="breathe">${creature({ eyes: EYES.closed })}` +
+        `<g class="snot"><circle cx="108" cy="88" r="6" fill="#bfe6ff" opacity=".55" stroke="#8ccdf5" stroke-width="1"/><circle cx="106" cy="86" r="1.6" fill="#fff"/></g></g>` +
         `<text x="140" y="48" class="z">z</text><text x="146" y="44" class="z z2">Z</text><text x="152" y="40" class="z z3">z</text>` +
         // Lo que sueña, en una nube.
         (wear.dream
@@ -730,10 +810,11 @@ function scene(mood: Mood): string {
       return (
         SHADOW +
         smoke +
-        `<g transform="translate(160 40) scale(${k.toFixed(2)}) translate(-160 -40)">` +
+        `<g transform="translate(160 40) scale(${k.toFixed(2)}) translate(-160 -40)"><g class="floaty">` +
         `<circle cx="148" cy="42" r="3" fill="#fff" stroke="#bbb"/><circle cx="158" cy="33" r="5" fill="#fff" stroke="#bbb"/>` +
-        `<ellipse cx="182" cy="18" rx="24" ry="13" fill="#fff" stroke="#bbb"/>` +
-        `<circle cx="172" cy="18" r="3" fill="#888" class="d1"/><circle cx="182" cy="18" r="3" fill="#888" class="d2"/><circle cx="192" cy="18" r="3" fill="#888" class="d3"/></g>` +
+        `<path d="M162,26 a8,8 0 0 1 8,-12 a10,10 0 0 1 16,-3 a9,9 0 0 1 15,5 a8,8 0 0 1 2,14 a9,9 0 0 1 -14,6 a10,10 0 0 1 -16,0 a8,8 0 0 1 -11,-10 z" fill="#fff" stroke="#bbb" stroke-width="1.2"/>` +
+        `<path d="M170,13 a10,10 0 0 1 12,-3" fill="none" stroke="#e8eef5" stroke-width="2.5" stroke-linecap="round"/>` +
+        `<circle cx="172" cy="19" r="3" fill="#888" class="d1"/><circle cx="182" cy="19" r="3" fill="#888" class="d2"/><circle cx="192" cy="19" r="3" fill="#888" class="d3"/></g></g>` +
         `<g class="bob">${creature({ eyes: look(3, -3) })}</g>`
       )
     }
@@ -768,6 +849,8 @@ function scene(mood: Mood): string {
         SHADOW +
         `<g class="bob">${creature({ eyes: look(4, -6), armR: 'tapR' })}</g>` +
         `<g class="flipcoin"><circle cx="170" cy="96" r="14" fill="#FFC83D" stroke="#c99a1a" stroke-width="3"/>` +
+        `<circle cx="170" cy="96" r="10" fill="none" stroke="#e8b42a" stroke-width="1.5" stroke-dasharray="2 2"/>` +
+        `<path d="M160,90 A11,11 0 0 1 166,85" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>` +
         `<text x="170" y="101" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="12" fill="#8a6a10">${wear.coin === 'cara' ? '☺' : '✕'}</text></g>`
       )
     case 'guess':
@@ -821,35 +904,57 @@ function scene(mood: Mood): string {
     case 'hammer':
       return (
         SHADOW +
-        `<rect x="170" y="80" width="34" height="9" fill="#8B5A2B"/><rect x="185" y="68" width="3" height="12" fill="#9aa0a6"/>` +
-        `<g class="spark" stroke="#FFC83D" stroke-width="3"><line x1="186" y1="62" x2="186" y2="52"/><line x1="192" y1="64" x2="200" y2="57"/><line x1="180" y1="64" x2="172" y2="57"/></g>` +
+        `<rect x="170" y="80" width="34" height="9" fill="#8B5A2B"/><rect x="172" y="83" width="12" height="1" fill="#5b3a1a" opacity=".6"/><rect x="188" y="86" width="13" height="1" fill="#5b3a1a" opacity=".6"/>` +
+        `<rect x="168" y="89" width="38" height="3" fill="#000" opacity=".15"/>` +
+        `<rect x="185" y="68" width="3" height="12" fill="#9aa0a6"/><rect x="185" y="68" width="1" height="12" fill="#fff" opacity=".6"/><rect x="182" y="66" width="9" height="3" fill="#7a8088"/>` +
+        `<ellipse cx="186" cy="66" rx="10" ry="4" fill="none" stroke="#FFC83D" stroke-width="2" class="ring"/>` +
+        `<g class="spark" stroke="#FFC83D" stroke-width="3" stroke-linecap="round"><line x1="186" y1="62" x2="186" y2="52"/><line x1="192" y1="64" x2="200" y2="57"/><line x1="180" y1="64" x2="172" y2="57"/></g>` +
+        `<g class="spark" stroke="#fff" stroke-width="1.5"><line x1="186" y1="60" x2="186" y2="55"/></g>` +
+        `<rect x="178" y="76" width="3" height="3" fill="#c8a06a" class="chip" style="--dx:-12px"/><rect x="192" y="76" width="3" height="2" fill="#c8a06a" class="chip" style="--dx:12px"/>` +
         `<g class="thud">${creature({ eyes: look(4, 2) })}</g>` +
-        `<g class="hammer"><rect x="148" y="38" width="5" height="36" fill="#8B5A2B"/><rect x="138" y="28" width="26" height="12" fill="#9aa0a6"/><rect x="138" y="28" width="26" height="3" fill="#c4c8cc"/></g>`
+        `<g class="hammer"><rect x="148" y="38" width="5" height="36" fill="#8B5A2B"/><rect x="149" y="40" width="1" height="32" fill="#c8a06a" opacity=".7"/>` +
+        `<rect x="147" y="62" width="7" height="12" fill="#5b3a1a"/><rect x="147" y="64" width="7" height="1" fill="#8B5A2B"/><rect x="147" y="68" width="7" height="1" fill="#8B5A2B"/>` +
+        `<rect x="138" y="28" width="26" height="12" fill="#9aa0a6"/><rect x="138" y="28" width="26" height="3" fill="#c4c8cc"/><rect x="164" y="30" width="4" height="8" fill="#7a8088"/></g>`
       )
     case 'search':
       return (
         SHADOW +
         creature({ eyes: `<g class="eyescan">${EYES.open}</g>` }) +
-        `<g class="scan"><line x1="111" y1="79" x2="126" y2="94" stroke="#6b4a2b" stroke-width="6"/>` +
-        `<circle cx="100" cy="68" r="15" fill="rgba(170,215,255,.35)" stroke="#555" stroke-width="4"/></g>`
+        `<g class="scan"><line x1="111" y1="79" x2="126" y2="94" stroke="#6b4a2b" stroke-width="6" stroke-linecap="round"/>` +
+        `<line x1="113" y1="80" x2="124" y2="91" stroke="#a0724a" stroke-width="2" stroke-linecap="round"/>` +
+        `<line x1="110" y1="78" x2="114" y2="82" stroke="#333" stroke-width="7"/>` +
+        `<circle cx="100" cy="68" r="15" fill="rgba(170,215,255,.35)" stroke="#555" stroke-width="4"/>` +
+        `<circle cx="100" cy="68" r="17" fill="none" stroke="#888" stroke-width="1"/>` +
+        `<path d="M91,62 A11,11 0 0 1 99,57" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>` +
+        `<circle cx="106" cy="74" r="1.5" fill="#fff" opacity=".6"/></g>`
       )
     case 'type':
       return (
         SHADOW +
         creature({ eyes: look(0, 4), armL: 'tapL', armR: 'tapR' }) +
-        `<rect x="72" y="82" width="56" height="22" fill="#2b2b2b"/>` +
-        `<rect x="77" y="87" width="22" height="3" fill="#6fdc8c"/><rect x="77" y="93" width="34" height="3" fill="#6fdc8c"/>` +
+        `<rect x="72" y="82" width="56" height="22" fill="#2b2b2b"/><rect x="74" y="84" width="52" height="18" fill="#12261a"/>` +
+        `<rect x="74" y="84" width="52" height="18" fill="#6fdc8c" opacity=".12" class="glow"/>` +
+        `<rect x="77" y="87" width="8" height="3" fill="#d63ce6"/><rect x="87" y="87" width="14" height="3" fill="#6fdc8c"/>` +
+        `<rect x="81" y="93" width="10" height="3" fill="#5b9bd5"/><rect x="93" y="93" width="18" height="3" fill="#FFC83D"/>` +
         `<rect x="77" y="99" width="5" height="3" fill="#6fdc8c" class="cursor"/>` +
-        `<rect x="64" y="104" width="72" height="5" fill="#9aa0a6"/>`
+        `<polygon points="116,84 126,84 126,92" fill="#fff" opacity=".08"/>` +
+        `<rect x="64" y="104" width="72" height="5" fill="#9aa0a6"/><rect x="64" y="104" width="72" height="1" fill="#fff" opacity=".5"/>` +
+        `<rect x="68" y="106" width="64" height="1" fill="#6b7076" stroke-dasharray="3 1"/><rect x="92" y="107" width="16" height="2" fill="#7a8088"/>` +
+        `<rect x="64" y="109" width="72" height="2" fill="#000" opacity=".2"/>`
       )
     case 'web':
       return (
         SHADOW +
         `<g class="bob">${creature({ eyes: look(5, -2) })}</g>` +
-        `<circle cx="178" cy="58" r="17" fill="#5b9bd5"/>` +
-        `<rect x="168" y="48" width="9" height="7" fill="#7cc576"/><rect x="180" y="60" width="10" height="8" fill="#7cc576"/>` +
-        `<line x1="161" y1="58" x2="195" y2="58" stroke="#fff" stroke-width="1.5"/>` +
-        `<ellipse cx="178" cy="58" rx="8" ry="17" fill="none" stroke="#fff" stroke-width="1.5" class="meridian"/>`
+        `<rect x="176" y="76" width="4" height="30" fill="#8B5A2B"/><ellipse cx="178" cy="108" rx="14" ry="4" fill="#6b4a2b"/><ellipse cx="178" cy="107" rx="12" ry="2.5" fill="#8B5A2B"/>` +
+        `<path d="M156,58 A22,22 0 0 0 200,58" fill="none" stroke="#c8a06a" stroke-width="3"/>` +
+        `<circle cx="178" cy="58" r="21" fill="#5b9bd5" opacity=".18" class="glow"/>` +
+        `<circle cx="178" cy="58" r="17" fill="#4a8ad0" stroke="#2d5f99" stroke-width="1.5"/>` +
+        `<path d="M166,48 l6,-3 l5,2 l2,5 l-4,4 l-6,-1 z" fill="#7cc576"/><path d="M180,60 l8,-2 l4,4 l-2,7 l-6,2 l-4,-5 z" fill="#7cc576"/><path d="M170,64 l4,1 l1,4 l-3,1 z" fill="#7cc576"/>` +
+        `<line x1="161" y1="58" x2="195" y2="58" stroke="#fff" stroke-width="1" opacity=".7"/>` +
+        `<ellipse cx="178" cy="58" rx="8" ry="17" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8" class="meridian"/>` +
+        `<path d="M166,50 A14,14 0 0 1 176,43" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>` +
+        `<path d="M195,58 A17,17 0 0 1 178,75 A17,17 0 0 0 192,64 Z" fill="#000" opacity=".15"/>`
       )
     case 'agent':
       return (
@@ -860,26 +965,46 @@ function scene(mood: Mood): string {
         `<g class="mini2"><use href="#cl" transform="translate(150,100) scale(.3)"/></g>`
       )
     case 'party': {
-      const colors = ['#FFC83D', '#5b9bd5', '#7cc576', '#e86a92', '#b28cf0']
-      const conf = [18, 44, 70, 130, 156, 182, 30, 168]
-        .map(
-          (x, i) =>
-            `<rect x="${x}" y="0" width="5" height="8" fill="${colors[i % colors.length]}" class="conf" style="animation-delay:${(i * 0.23).toFixed(2)}s"/>`,
-        )
+      const colors = ['#FFC83D', '#5b9bd5', '#7cc576', '#e86a92', '#b28cf0', '#22c7e0']
+      const conf = [18, 44, 70, 130, 156, 182, 30, 168, 8, 58, 142, 194, 86, 116]
+        .map((x, i) => {
+          const c = colors[i % colors.length]
+          const st = `class="conf2" style="animation-delay:${((i * 0.29) % 2.1).toFixed(2)}s;animation-duration:${(1.8 + (i % 3) * 0.3).toFixed(1)}s"`
+          return i % 3 === 0
+            ? `<circle cx="${x}" cy="0" r="2.5" fill="${c}" ${st}/>`
+            : i % 3 === 1
+              ? `<rect x="${x}" y="0" width="5" height="8" fill="${c}" ${st}/>`
+              : `<path d="M${x},0 q3,3 0,6 q-3,3 0,6" fill="none" stroke="${c}" stroke-width="2" ${st}/>`
+        })
         .join('')
-      return SHADOW + conf + `<g class="jump">${creature({ eyes: EYES.happy, armsUp: true })}</g>`
+      // Serpentinas colgando de arriba.
+      const streamers =
+        `<path d="M10,0 q8,10 0,20 q-8,10 0,20" fill="none" stroke="#e86a92" stroke-width="3" class="stream"/>` +
+        `<path d="M190,0 q-8,10 0,20 q8,10 0,20" fill="none" stroke="#5b9bd5" stroke-width="3" class="stream" style="animation-delay:.6s"/>`
+      return SHADOW + streamers + conf + `<g class="jump">${creature({ eyes: EYES.happy, armsUp: true })}</g>`
     }
     case 'dizzy':
       return (
         SHADOW +
         `<g class="shake">${creature({ eyes: EYES.cross })}</g>` +
-        `<g class="orbit"><circle cx="80" cy="38" r="4" fill="#FFC83D"/><circle cx="120" cy="38" r="4" fill="#FFC83D"/><circle cx="100" cy="30" r="3" fill="#FFE08A"/></g>`
+        `<ellipse cx="100" cy="38" rx="26" ry="7" fill="none" stroke="#FFC83D" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>` +
+        `<g class="orbit">` +
+        [[80, 38, 5], [120, 38, 5], [100, 30, 3.5]]
+          .map(
+            ([x, y, r]) =>
+              `<polygon points="${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `${(x + Math.sin((i * Math.PI) / 5) * (i % 2 ? r * 0.45 : r)).toFixed(1)},${(y - Math.cos((i * Math.PI) / 5) * (i % 2 ? r * 0.45 : r)).toFixed(1)}`).join(' ')}" fill="#FFC83D" stroke="#e0a020" stroke-width=".8"/>`,
+          )
+          .join('') +
+        `</g>`
       )
     case 'write':
       return (
         SHADOW +
         `<g class="bob">${creature({ eyes: look(4, 4), armR: 'tapR' })}</g>` +
+        `<rect x="139" y="83" width="58" height="36" fill="#000" opacity=".12"/>` +
         `<rect x="136" y="80" width="58" height="36" fill="#fafafa" stroke="#d0d0d0"/>` +
+        `<line x1="140" y1="80" x2="140" y2="116" stroke="#f0a0a0" stroke-width="1"/>` +
+        `<polygon points="184,80 194,80 194,90" fill="#e6e6e6"/><polygon points="184,80 194,90 184,90" fill="#fff" stroke="#d0d0d0" stroke-width=".8"/>` +
         `<rect x="142" y="88" width="44" height="3" fill="#9aa5b1" class="ln"/>` +
         `<rect x="142" y="96" width="44" height="3" fill="#9aa5b1" class="ln l2"/>` +
         `<rect x="142" y="104" width="30" height="3" fill="#9aa5b1" class="ln l3"/>` +
@@ -892,7 +1017,9 @@ function scene(mood: Mood): string {
         `<g class="key"><rect x="160" y="86" width="44" height="26" fill="#e3e6ea" stroke="#9aa0a6"/>` +
         `<rect x="160" y="108" width="44" height="4" fill="#b9bec4"/>` +
         `<text x="182" y="104" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" fill="#555">ENTER ⏎</text></g>` +
-        `<g class="boom" stroke="#FFC83D" stroke-width="3"><line x1="172" y1="80" x2="164" y2="72"/><line x1="182" y1="76" x2="182" y2="66"/><line x1="192" y1="80" x2="200" y2="72"/></g>` +
+        `<g class="boom" stroke="#FFC83D" stroke-width="3" stroke-linecap="round"><line x1="172" y1="80" x2="164" y2="72"/><line x1="182" y1="76" x2="182" y2="66"/><line x1="192" y1="80" x2="200" y2="72"/>` +
+        `<line x1="160" y1="86" x2="152" y2="84" stroke="#fff" stroke-width="2"/><line x1="204" y1="86" x2="212" y2="84" stroke="#fff" stroke-width="2"/></g>` +
+        `<ellipse cx="182" cy="86" rx="14" ry="5" fill="none" stroke="#FFC83D" stroke-width="2" class="ring" style="animation-duration:1.4s"/>` +
         `<g class="bob">${creature({ eyes: look(4, 0), armR: 'throw' })}</g>` +
         `<g class="fly"><g class="spinaxe"><rect x="138" y="46" width="4" height="26" fill="#8B5A2B"/>` +
         `<polygon points="142,46 155,42 157,55 142,53" fill="#b8bec4"/><polygon points="155,42 157,55 159,48" fill="#e6eaee"/></g></g>`
@@ -902,9 +1029,14 @@ function scene(mood: Mood): string {
     case 'testfail': {
       const liquid = mood === 'testfail' ? '#e5484d' : '#8be08b'
       const flask =
-        `<rect x="164" y="64" width="10" height="18" fill="#dff1fb" stroke="#8890aa"/>` +
+        `<ellipse cx="169" cy="114" rx="22" ry="3" fill="#000" opacity=".12"/>` +
+        `<rect x="164" y="64" width="10" height="18" fill="#dff1fb" stroke="#8890aa"/><rect x="161" y="61" width="16" height="4" rx="1" fill="#c8d0e0" stroke="#8890aa"/>` +
         `<polygon points="164,82 174,82 188,112 150,112" fill="#dff1fb" stroke="#8890aa"/>` +
-        `<polygon points="157,97 181,97 188,112 150,112" fill="${liquid}"/>`
+        `<polygon points="157,97 181,97 188,112 150,112" fill="${liquid}"/>` +
+        `<polygon points="157,97 181,97 182,100 156,100" fill="#fff" opacity=".35"/>` +
+        `<polygon points="170,100 183,100 188,112 176,112" fill="#000" opacity=".1"/>` +
+        `<line x1="166" y1="68" x2="166" y2="84" stroke="#fff" stroke-width="2" opacity=".8"/><line x1="163" y1="87" x2="155" y2="105" stroke="#fff" stroke-width="2.5" opacity=".7" stroke-linecap="round"/>` +
+        `<line x1="176" y1="90" x2="180" y2="90" stroke="#8890aa"/><line x1="178" y1="96" x2="182" y2="96" stroke="#8890aa"/>`
       const bubbles =
         `<circle cx="164" cy="100" r="3" fill="#fff" class="bub"/><circle cx="172" cy="104" r="2" fill="#fff" class="bub b2"/><circle cx="168" cy="96" r="2.5" fill="#fff" class="bub b3"/>`
       const smoke = (c: string, r: number) =>
@@ -1125,9 +1257,15 @@ function scene(mood: Mood): string {
         SHADOW +
         `<circle cx="172" cy="118" r="7" fill="#ccc" class="puff p1"/><circle cx="184" cy="118" r="6" fill="#ccc" class="puff p3"/>` +
         `<g class="bob">${creature({ eyes: look(4, -5), armsUp: true })}</g>` +
+        [0, 1, 2].map(i => `<circle cx="${174 + i * 4}" cy="116" r="${5 + i}" fill="#ddd" class="trail" style="animation-delay:${(i * 0.15).toFixed(2)}s"/>`).join('') +
         `<g class="launch"><polygon points="178,60 168,76 168,104 188,104 188,76" fill="#eee" stroke="#999"/>` +
-        `<circle cx="178" cy="82" r="5" fill="#5b9bd5" stroke="#999"/><polygon points="168,92 160,106 168,104" fill="#e5484d"/><polygon points="188,92 196,106 188,104" fill="#e5484d"/>` +
-        `<g class="flame"><polygon points="170,104 186,104 178,122" fill="#FFC83D"/><polygon points="174,104 182,104 178,114" fill="#e5484d"/></g></g>`
+        `<polygon points="178,60 172,70 184,70" fill="#e5484d"/>` +
+        `<polygon points="182,76 188,76 188,104 182,104" fill="#000" opacity=".1"/><rect x="170" y="76" width="2" height="26" fill="#fff"/>` +
+        `<rect x="168" y="98" width="20" height="3" fill="#bbb"/>` +
+        `<circle cx="178" cy="82" r="5" fill="#5b9bd5" stroke="#999"/><circle cx="176.5" cy="80.5" r="1.6" fill="#fff" opacity=".8"/>` +
+        `<polygon points="168,92 160,106 168,104" fill="#e5484d"/><polygon points="188,92 196,106 188,104" fill="#e5484d"/><polygon points="176,96 180,96 180,106 176,106" fill="#c0392b"/>` +
+        `<g class="flame2"><polygon points="169,104 187,104 178,128" fill="#ff7a1a" opacity=".7"/></g>` +
+        `<g class="flame"><polygon points="170,104 186,104 178,122" fill="#FFC83D"/><polygon points="174,104 182,104 178,114" fill="#fff6c8"/></g></g>`
       )
     case 'sweep':
       return (
@@ -1525,6 +1663,13 @@ const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
   // A regar: se acerca a la maceta.
   const shift = wide && mood === 'bored' && wear.bored === 'water' ? 420 : 0
   const baby = wide && wear.baby && (mood === 'wait' || mood === 'sleep') ? `<g class="${walking ? '' : 'bob'}">${babySvg(14, 92)}</g>` : ''
+  let body = scene(mood)
+  // La sombra se encoge cuando salta.
+  if (/class="(jump|flipjump)"/.test(body)) body = body.replace('class="shadow"', 'class="shjump"')
+  // Al pasear levanta polvillo con las patas.
+  if (walking)
+    body +=
+      `<circle cx="62" cy="116" r="3" fill="#b9b2a6" class="wdust"/><circle cx="58" cy="117" r="2.5" fill="#b9b2a6" class="wdust wd2"/>`
   const out =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 140" width="${w}" height="140"><style>${CSS}</style>` +
     (wide && night ? NIGHT_SKY : '') +
@@ -1535,11 +1680,12 @@ const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
     (wide && wear.gift ? GIFT_BOX : '') +
     (wide ? ZONES : '') +
     `<g class="root"><g class="${walking ? 'walk' : ''}" transform="translate(${shift} 0)">${baby}` +
-    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${scene(mood)}${bubbleSvg(wear.bubble, wide)}</g></g></g>` +
+    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${body}${bubbleSvg(wear.bubble, wide)}</g></g></g>` +
     HEART +
     `</svg>`
+  const shaded = bevel(out)
   // El color elegido sustituye al naranja de siempre.
-  return color === OR ? out : out.split(OR).join(color)
+  return color === OR ? shaded : shaded.split(OR).join(color)
 }
 
 /** El bocadillo con lo que dice, encima de la cabeza (el texto va escapado). */
@@ -1548,7 +1694,8 @@ function bubbleSvg(text: string, wide = false) {
   const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const w = Math.min(wide ? 420 : 200, 16 + text.length * 6.4)
   return (
-    `<g class="bubble"><rect x="112" y="2" width="${w.toFixed(0)}" height="22" rx="10" fill="#fff" stroke="#bbb"/>` +
+    `<g class="bubble"><rect x="114" y="5" width="${w.toFixed(0)}" height="22" rx="10" fill="#000" opacity=".1"/>` +
+    `<rect x="112" y="2" width="${w.toFixed(0)}" height="22" rx="10" fill="#fff" stroke="#bbb"/>` +
     `<polygon points="118,22 112,36 128,23" fill="#fff" stroke="#bbb"/><rect x="117" y="20" width="12" height="3" fill="#fff"/>` +
     `<text x="120" y="17" font-family="sans-serif" font-size="11" fill="#333">${safe}</text></g>`
   )

@@ -92,6 +92,7 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 
 ## Detalles
 
+- ✨ Dibujo con relieve: brillos, sombras y contorno en el pixel-art; mira a los lados, parpadea dos veces, se aplasta al aterrizar y levanta polvillo al pasear.
 - 🔥 Racha: cuenta los días seguidos que la usas y lo lleva en una llamita.
 - 🪴 Planta: una maceta a su lado que crece un poco cada día de uso (a los 10 días, flor) y se mustia si pasas una semana sin venir.
 - 🥚 Huevo: con la racha aparece un huevo que se agrieta un poco cada día; a los 7 días seguidos eclosiona y sale una mascota bebé que la sigue para siempre.
