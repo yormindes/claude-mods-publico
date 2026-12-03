@@ -98,7 +98,7 @@ Una mascota en pixel-art que vive encima de la caja de escritura de Claude Code,
 - 🥚 Huevo: con la racha aparece un huevo que se agrieta un poco cada día; a los 7 días seguidos eclosiona y sale una mascota bebé que la sigue para siempre.
 - 🎁 Regalo: una vez al día aparece una caja; al abrirla sale confeti, una galleta o un gorro de fiesta durante una hora.
 - 🌙 De noche, la franja se oscurece con luna y estrellas que parpadean.
-- 🏃 Si pasas el ratón por la franja mientras pasea, va hacia ese lado.
+- 🏃 Si pasas el ratón por la franja mientras pasea, se para y camina hasta él; al quitarlo, vuelve andando a su paseo.
 - 🔋 Pila: tras 4 horas seguidas de uso se le ve la pila baja. Un café o `/mascota mimar` la recargan.
 - 🏅 Logros para siempre: 100 comandos, 1000 herramientas, 50 archivos editados, 10 tests en verde seguidos, 10 bugs cazados y una semana juntos.
 - 🎉 Amigos: con cada logro, en tu cumpleaños o si aciertas su número, vienen mascotas de colores a celebrarlo.

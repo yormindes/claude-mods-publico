@@ -484,11 +484,6 @@ svg:active .root{transform:translateY(-14px)}
 .chaseeyes{animation:eyescan 2s ease-in-out infinite}
 .star{animation:dot 2.4s ease-in-out infinite}
 .zone{cursor:pointer}
-.z0:hover~.root .walk{animation:none;transform:translateX(0)}
-.z1:hover~.root .walk{animation:none;transform:translateX(90px)}
-.z2:hover~.root .walk{animation:none;transform:translateX(215px)}
-.z3:hover~.root .walk{animation:none;transform:translateX(340px)}
-.z4:hover~.root .walk{animation:none;transform:translateX(420px)}
 @keyframes toss{0%,30%{transform:translate(0,0) rotate(0);opacity:1}40%{transform:translate(-8px,-12px) rotate(-25deg);opacity:1}90%{transform:translate(110px,-120px) rotate(560deg);opacity:1}100%{transform:translate(120px,-130px) rotate(620deg);opacity:0}}
 @keyframes ping{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
 @keyframes foam{0%{transform:translate(0,0);opacity:1}100%{transform:translate(26px,8px);opacity:0}}
@@ -614,10 +609,46 @@ const NIGHT_SKY =
   `<circle cx="520" cy="26" r="11" fill="#f6f1c7"/><circle cx="516" cy="23" r="2" fill="#e2dcaa"/><circle cx="524" cy="30" r="1.5" fill="#e2dcaa"/>` +
   STARS.map(([x, y], i) => `<rect x="${x}" y="${y}" width="3" height="3" fill="#fff" class="star" style="animation-delay:${((i * 0.37) % 2.4).toFixed(2)}s"/>`).join('')
 
-/** Zonas invisibles de la franja: con el ratón encima, se va hacia ese lado. */
-const ZONES = [0, 1, 2, 3, 4]
-  .map(i => `<rect class="zone z${i}" x="${i * 126}" y="0" width="126" height="140" fill="none" pointer-events="all"/>`)
-  .join('')
+/**
+ * Perseguir el ratón. Las zonas viajan con el paseo (dentro de `.walk`), a izquierda
+ * y derecha de la mascota, en tramos de 80 px. Con el ratón encima, el paseo se
+ * pausa donde está y `.chase` camina con transición hasta el centro de ese tramo:
+ * nunca salta, y al quitar el ratón vuelve andando y sigue el paseo.
+ */
+const CHASE_BANDS = [1, 2, 3, 4, 5, 6]
+const ZONES = CHASE_BANDS.map(i => {
+  const l = 58 - 80 * i
+  const r = 142 + 80 * (i - 1)
+  return (
+    `<rect class="zone zl c${i}" x="${l}" y="0" width="80" height="140" fill="none" pointer-events="all"/>` +
+    `<rect class="zone zr c${i}" x="${r}" y="0" width="80" height="140" fill="none" pointer-events="all"/>`
+  )
+}).join('')
+const CHASE_CSS =
+  `.walk:hover{animation-play-state:paused}` +
+  `.chase{transition:transform 1.2s ease-in-out;pointer-events:none}` +
+  `.face{transition:transform .25s;transform-origin:100px 0}` +
+  `.zl:hover~.chase .face{transform:scaleX(-1)}` +
+  `@keyframes stepc{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}` +
+  `@keyframes stepd{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}` +
+  `@keyframes bobc{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}` +
+  `@keyframes bobd{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}` +
+  CHASE_BANDS.map(i => {
+    const dx = 82 + 80 * (i - 1)
+    const dur = 0.5 + 0.35 * i
+    const n = Math.ceil(dur / 0.36)
+    // Nombre distinto en tramos vecinos: al cambiar de tramo, las patas vuelven a andar.
+    const k = i % 2 ? 'c' : 'd'
+    const sel = (side: string) => `.z${side}.c${i}:hover~.chase`
+    return (
+      `${sel('l')}{transform:translateX(-${dx}px);transition-duration:${dur}s}` +
+      `${sel('r')}{transform:translateX(${dx}px);transition-duration:${dur}s}` +
+      `${sel('l')} .legA,${sel('r')} .legA{animation:step${k} .36s ${n}}` +
+      `${sel('l')} .legB,${sel('r')} .legB{animation:step${k} .36s .18s ${n}}` +
+      `${sel('l')} .bob,${sel('r')} .bob{animation:bob${k} .36s ${n}}` +
+      `${sel('l')} .wdust,${sel('r')} .wdust{animation-iteration-count:${Math.ceil(n / 2)}}`
+    )
+  }).join('')
 
 /** La llamita de la racha, con los días dentro. */
 function streakSvg(days: number) {
@@ -1668,16 +1699,18 @@ const svg = (mood: Mood, ctx: number, wide: boolean, color: string) => {
     body +=
       `<circle cx="62" cy="116" r="3" fill="#b9b2a6" class="wdust"/><circle cx="58" cy="117" r="2.5" fill="#b9b2a6" class="wdust wd2"/>`
   const out =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 140" width="${w}" height="140"><style>${CSS}</style>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 140" width="${w}" height="140"><style>${CSS}${walking ? CHASE_CSS : ''}</style>` +
     (wide && night ? NIGHT_SKY : '') +
     (wear.occasion === 'halloween' ? PUMPKIN : '') +
     cat +
     (wide ? plantSvg(596, wear.plant, wear.wilted) + streakSvg(wear.streak) : '') +
     (wide && !wear.baby && wear.streak >= 1 ? eggSvg(wear.streak) : '') +
     (wide && wear.gift ? GIFT_BOX : '') +
-    (wide ? ZONES : '') +
     `<g class="root"><g class="${walking ? 'walk' : ''}" transform="translate(${shift} 0)">${baby}` +
-    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${body}${bubbleSvg(wear.bubble, wide)}</g></g></g>` +
+    (walking ? `${ZONES}<g class="chase"><g class="face">` : '') +
+    `<g transform="translate(100 116) scale(${s.toFixed(3)}) translate(-100 -116)">${body}${bubbleSvg(wear.bubble, wide)}</g>` +
+    (walking ? '</g></g>' : '') +
+    `</g></g>` +
     HEART +
     `</svg>`
   const shaded = bevel(out)
