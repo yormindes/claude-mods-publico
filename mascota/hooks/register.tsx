@@ -703,16 +703,13 @@ function creature({ eyes = EYES.open, armL = '', armR = '', armsUp = false, hat 
   const y = armsUp ? 46 : 66
   return (
     LEGS +
-    // Contorno oscuro, cuerpo con brillo arriba y sombra abajo (lo añade bevel), tripita y pelusa.
+    // Contorno oscuro y cuerpo con brillo arriba y sombra abajo (lo añade bevel).
     `<rect x="58" y="48" width="84" height="54" fill="#000" opacity=".22"/>` +
     `<rect x="60" y="50" width="80" height="50" fill="${OR}"/>` +
-    `<rect x="78" y="86" width="44" height="10" fill="#fff" opacity=".13"/><rect x="82" y="84" width="36" height="2" fill="#fff" opacity=".1"/>` +
     `<rect x="66" y="55" width="8" height="3" fill="#fff" opacity=".45"/><rect x="66" y="58" width="3" height="3" fill="#fff" opacity=".35"/>` +
-    `<rect x="96" y="46" width="3" height="4" fill="${OR}"/><rect x="100" y="44" width="3" height="6" fill="${OR}"/><rect x="104" y="47" width="3" height="3" fill="${OR}"/>` +
     `<g class="${armL}"><rect x="44" y="${y - 2}" width="16" height="18" fill="#000" opacity=".2"/><rect x="46" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
     `<g class="${armR}"><rect x="140" y="${y - 2}" width="16" height="18" fill="#000" opacity=".2"/><rect x="140" y="${y}" width="14" height="14" fill="${OR}"/></g>` +
     (eyes === EYES.open ? `<g class="idle">${eyesFor(eyes)}</g>` : eyesFor(eyes)) +
-    `<rect x="66" y="80" width="7" height="3" fill="#ff8fa3" opacity=".45"/><rect x="127" y="80" width="7" height="3" fill="#ff8fa3" opacity=".45"/>` +
     BLUSH +
     (wear.yawn && eyes === EYES.open ? YAWN : '') +
     (wear.tired ? HEADBAND : '') +
