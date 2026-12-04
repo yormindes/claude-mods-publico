@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vídeo explicado</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#00ffff;--m:#ff00ff;--g:#39ff14;--r:#ff2a2a;--card:rgba(17,17,17,.85)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#050505;color:#e0e0e0;font:16px/1.5 'Space Mono',monospace}
+@keyframes gl{0%{text-shadow:3px 3px 0 var(--c),-3px -3px 0 var(--m)}50%{text-shadow:-3px 3px 0 var(--c),3px -3px 0 var(--m)}100%{text-shadow:3px -3px 0 var(--c),-3px 3px 0 var(--m)}}
+#logo{position:absolute;top:18px;right:28px;z-index:5;font:400 34px Anton,sans-serif;letter-spacing:2px;color:#fff;animation:gl 2s infinite alternate}
+#stage{position:absolute;inset:0 0 150px 0;background:radial-gradient(circle at 50% 30%,#121212,#050505 70%);border-bottom:1px solid #222;overflow:hidden}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.scene{position:absolute;inset:0;padding:34px 48px;display:flex;flex-direction:column;opacity:0;transition:opacity .5s}
+.scene.on{opacity:1}
+.tag{align-self:flex-start;font-size:15px;padding:3px 12px;border:1px solid var(--c);border-radius:20px;background:rgba(0,0,0,.6);color:var(--c)}
+.st{font:400 54px/1.05 Anton,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff;margin:10px 0 12px;max-width:1080px}
+.vis{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.in{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.on .in{opacity:1;transform:none}
+.hot{border:1px solid #333;background:var(--card);padding:12px 16px;font-size:17px;transition:border-color .3s,box-shadow .3s}
+.hot b{color:#fff}.hot small{display:block;color:#888;font-size:14px}
+.hot.lit{border-color:var(--c);box-shadow:0 0 22px rgba(0,255,255,.55)}
+.layers{display:grid;gap:10px;width:780px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:1100px}.arr{color:var(--c);font-size:22px}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:1000px}
+.stamps i{display:table;margin-bottom:6px;font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border:1px solid var(--r);color:var(--r);transform:rotate(-4deg)}
+.stamps i.ok{border-color:var(--g);color:var(--g)}
+.bars{width:820px;display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:12em 1fr 6em;gap:12px;align-items:center;font-size:18px}
+.bar .t{height:30px;background:#151515;border:1px solid #222;position:relative}
+.bar .f{position:absolute;inset:0 auto 0 0;width:0;background:var(--c);box-shadow:0 0 12px rgba(0,255,255,.5);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar .f.m{background:var(--m);box-shadow:0 0 12px rgba(255,0,255,.5)}.bar .f.g{background:#555;box-shadow:none}
+.bar .v{text-align:right;white-space:nowrap;color:#fff}
+.nota{color:#888;font-size:13px}
+.big{display:flex;gap:80px;flex-wrap:wrap;justify-content:center}
+.num{text-align:center}.num b{display:block;font:400 96px/1 Anton,sans-serif;color:#fff;text-shadow:0 0 12px rgba(0,255,255,.6)}
+.num.m b{text-shadow:0 0 12px rgba(255,0,255,.6)}.num span{font-size:16px;color:#888}
+.ladder{display:flex;align-items:flex-end;gap:10px;width:900px}
+.step{flex:1;border:1px solid #333;background:var(--card);padding:10px;font-size:15px;color:#888}
+.step b{display:block;color:#fff;font:400 26px Anton,sans-serif;letter-spacing:1px}
+.step.now{border-color:var(--c);color:#e0e0e0;box-shadow:0 0 18px rgba(0,255,255,.35)}
+.texto{max-width:900px;font-size:24px;line-height:1.5;color:#e0e0e0;text-align:center}
+#bar{position:absolute;left:0;bottom:150px;height:3px;background:var(--c);box-shadow:0 0 8px var(--c);width:0;z-index:6}
+#nar{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;padding:0 80px;background:#070707}
+#nar p{margin:0;font-size:25px;line-height:1.4;text-align:center;color:#fff}
+#card{position:absolute;inset:0;z-index:10;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#card h2{font:400 140px/1 Anton,sans-serif;letter-spacing:6px;margin:0;color:#fff;text-align:center;animation:gl 2s infinite alternate;text-transform:uppercase}
+#card p{font-size:22px;color:#aaa;margin:18px 0 0;text-align:center;max-width:1000px}
+#card.off{opacity:0}
+</style>
+</head>
+<body>
+<div id="logo"></div>
+<div id="stage"></div>
+<div id="bar"></div>
+<div id="nar"><p id="txt"></p></div>
+<div id="card"><h2 id="ct"></h2><p id="cp"></p></div>
+<script>
+{
+const DATA=__DATA__, T=__TIEMPOS__;
+const INTRO=3,LEAD=0.6,OUTRO=3.5;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=(k)=>`style="transition-delay:${(k*0.2).toFixed(2)}s"`;
+function visual(v){
+  const it=v.items||[];
+  switch(v.tipo){
+  case 'capas': return `<div class="layers">${it.map((x,k)=>`<div class="hot in" ${d(k)}><b>${esc(x.titulo)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div>`).join('')}</div>`;
+  case 'flujo': return `<div class="flow">${it.map((x,k)=>(k?`<span class="arr in" ${d(k)}>→</span>`:'')+`<div class="hot in" ${d(k)}><b>${esc(x.titulo)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div>`).join('')}</div>`;
+  case 'sellos': return `<div class="stamps">${it.map((x,k)=>`<div class="hot in" ${d(k)}><i class="${x.ok===false?'':'ok'}">${esc(x.sello)}</i><b>${esc(x.titulo)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div>`).join('')}</div>`;
+  case 'barras': return `<div class="bars">${it.map((x,k)=>`<div class="bar in" ${d(k)}><span>${esc(x.nombre)}</span><div class="t"><i class="f ${x.color==='m'?'m':x.color==='g'?'g':''}" data-w="${Math.max(0,Math.min(100,+x.ancho||0))}"></i></div><span class="v">${esc(x.valor)}</span></div>`).join('')}${v.nota?`<span class="nota in">${esc(v.nota)}</span>`:''}</div>`;
+  case 'numeros': return `<div class="big">${it.map((x,k)=>`<div class="num in ${x.color==='m'?'m':''}" ${d(k)}><b>${esc(x.valor)}</b><span>${esc(x.texto)}</span></div>`).join('')}</div>`;
+  case 'escalera': return `<div class="ladder">${it.map((x,k)=>`<div class="step in ${x.actual?'now':''}" style="height:${70+k*30}px;transition-delay:${k*0.2}s"><b>${esc(x.titulo)}</b>${esc(x.sub)}</div>`).join('')}</div>`;
+  default: return `<div class="texto in">${esc(v.texto)}</div>`;
+  }
+}
+document.getElementById('logo').textContent=DATA.logo||DATA.titulo||'';
+const stage=document.getElementById('stage');
+stage.innerHTML=DATA.capitulos.map(c=>`<div class="scene"><span class="tag">${esc(c.etiqueta)}</span><div class="st">${esc(c.titulo)}</div><div class="vis">${visual(c.visual||{})}</div></div>`).join('');
+const sc=[...stage.querySelectorAll('.scene')],txt=document.getElementById('txt'),bar=document.getElementById('bar'),card=document.getElementById('card');
+document.getElementById('ct').textContent=DATA.titulo||'';document.getElementById('cp').textContent=DATA.subtitulo||'';
+const plan=[];let t0=INTRO;
+T.forEach((ss,c)=>{let t=t0+LEAD;const sent=ss.map((dd,k)=>{const o={a:t,b:t+dd,x:DATA.capitulos[c].frases[k]};t+=dd;return o});plan.push({a:t0,b:t,sent});t0=t});
+const TOTAL=t0+OUTRO;window.TOTAL=TOTAL;
+let cur=-1;
+function show(c){if(cur>=0){sc[cur].classList.remove('on');sc[cur].querySelectorAll('.f').forEach(f=>f.style.width='0')}cur=c;const s=sc[c];s.classList.add('on');setTimeout(()=>s.querySelectorAll('.f').forEach((f,k)=>{f.style.transitionDelay=k*.15+'s';f.style.width=f.dataset.w+'%'}),60)}
+window.startVideo=()=>{const st=performance.now();
+ function f(){const t=(performance.now()-st)/1000;
+  if(t>=INTRO-0.6&&t<TOTAL-OUTRO)card.classList.add('off');
+  if(t>=TOTAL-OUTRO){card.classList.remove('off');document.getElementById('cp').textContent=DATA.cierre||DATA.subtitulo||''}
+  const c=plan.findIndex(p=>t>=p.a&&t<p.b);
+  if(c>=0){if(c!==cur)show(c);const p=plan[c];const s=p.sent.find(o=>t>=o.a&&t<o.b);txt.textContent=s?s.x:'';
+   const hs=[...sc[c].querySelectorAll('.hot')];if(hs.length){const k=Math.floor((t-p.a)/(p.b-p.a)*hs.length);hs.forEach((h,i)=>h.classList.toggle('lit',i===k))}
+   bar.style.width=Math.min(100,(t-INTRO)/(TOTAL-INTRO-OUTRO)*100)+'%'}
+  if(t<TOTAL+0.5)requestAnimationFrame(f)}
+ requestAnimationFrame(f);return Date.now()};
+}
+</script>
+</body>
+</html>

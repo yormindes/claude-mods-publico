@@ -1,0 +1,32 @@
+{
+  "titulo": "FOTOSÍNTESIS",
+  "subtitulo": "Cómo comen las plantas, en un minuto",
+  "cierre": "Gracias por ver",
+  "logo": "CIENCIA",
+  "pronunciacion": {"CO2": "ce o dos", "H2O": "hache dos o"},
+  "capitulos": [
+    {
+      "etiqueta": "La idea",
+      "titulo": "Luz que se vuelve comida",
+      "visual": {"tipo": "flujo", "items": [
+        {"titulo": "Luz", "sub": "del sol"},
+        {"titulo": "Agua + CO2", "sub": "raíces y hojas"},
+        {"titulo": "Glucosa", "sub": "energía"},
+        {"titulo": "Oxígeno", "sub": "al aire"}]},
+      "frases": [
+        "Hola. Hoy te explico la fotosíntesis, la forma en que las plantas fabrican su comida.",
+        "Usan la luz del sol para convertir agua y dióxido de carbono en azúcar, y sueltan oxígeno."]
+    },
+    {
+      "etiqueta": "Dónde ocurre",
+      "titulo": "Dentro de la hoja",
+      "visual": {"tipo": "capas", "items": [
+        {"titulo": "Cloroplastos", "sub": "las fábricas"},
+        {"titulo": "Clorofila", "sub": "atrapa la luz"},
+        {"titulo": "Estomas", "sub": "poros por donde entra el CO2"}]},
+      "frases": [
+        "Todo pasa en los cloroplastos, unas pequeñas fábricas verdes dentro de las hojas.",
+        "Esto ha sido la fotosíntesis. Hasta la próxima."]
+    }
+  ]
+}

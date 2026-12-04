@@ -32,3 +32,7 @@ En la app de escritorio: pulsa + junto al cuadro del prompt, luego Plugins, Add 
 
 En [`skills/`](skills/). Se suben a la app de Claude: Customize > Skills > "+" > "Upload a skill"
 con el ZIP de la carpeta.
+
+| Skill | Qué hace |
+| --- | --- |
+| [`video-explicado`](skills/video-explicado/SKILL.md) | Hace un vídeo MP4 narrado en castellano (voz de España), con subtítulos y animaciones neón, sobre lo que pidas. |
