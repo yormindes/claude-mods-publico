@@ -36,3 +36,4 @@ con el ZIP de la carpeta.
 | Skill | Qué hace |
 | --- | --- |
 | [`video-explicado`](skills/video-explicado/SKILL.md) | Hace un vídeo MP4 narrado en castellano (voz de España), con subtítulos y animaciones neón, sobre lo que pidas. |
+| [`bucle-equilibrio`](skills/bucle-equilibrio/SKILL.md) | El proyecto habla en primera persona y se mejora en vueltas Quién/Cómo/Porqué, con pruebas por pilar y `BITACORA.md`. |
